@@ -41,12 +41,42 @@ h1, h2 { margin: 0; }
 h1 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.025em; }
 h2 { font-size: .95rem; font-weight: 650; letter-spacing: -.01em; }
 .button { min-height: 38px; border: 1px solid transparent; border-radius: 8px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; font-size: .875rem; font-weight: 620; background: transparent; text-decoration: none; }
+.mode-switch { display: flex; gap: 3px; padding: 3px; background: var(--control); border: 1px solid var(--line); border-radius: 9px; margin-left: 8px; }
+.mode-switch button { border: 1px solid transparent; border-radius: 6px; min-height: 30px; padding: 0 11px; background: transparent; color: var(--muted); font-size: .84rem; font-weight: 620; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.mode-switch button:hover { color: var(--text); }
+.mode-switch button[aria-selected="true"] { border-color: #4b436f; color: #ece5ff; background: #312949; }
+.mode-switch svg { width: 15px; height: 15px; }
+.preset-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.swatch { height: 28px; border: 1px solid #ffffff26; border-radius: 6px; padding: 0; position: relative; }
+.swatch[aria-pressed="true"] { outline: 2px solid var(--strong); outline-offset: 2px; }
+.swatch:hover { filter: brightness(1.1); }
+.preset-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.preset-pills button { min-height: 32px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; background: var(--control); color: var(--muted); font-size: .81rem; font-weight: 580; white-space: nowrap; }
+.preset-pills button:hover { color: var(--text); border-color: #565a78; }
+.preset-pills button[aria-pressed="true"] { border-color: #6b5ea6; color: #efeaff; background: #312949; }
+.shot-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-top: 10px; }
+.shot-actions .button { min-height: 34px; font-size: .83rem; }
+#shot-preview { cursor: grab; touch-action: none; }
+#shot-preview.grabbing { cursor: grabbing; }
+.shot-tip { margin: 8px 0 0; font-size: .78rem; color: var(--subtle); }
+.shot-panel { overflow: auto; scrollbar-color: #44485d transparent; }
+.shot-panel section, .shot-panel details { padding: 17px 20px; border-bottom: 1px solid var(--quiet-line); }
+.shot-panel h2 { margin-bottom: 11px; }
+.shot-panel details { padding-top: 0; padding-bottom: 0; }
+.shot-panel details[open] { padding-bottom: 16px; }
+#shot-artboard[data-drop="true"] { outline: 2px dashed var(--strong); outline-offset: -5px; }
+#shot-status { color: var(--muted); font-size: .8rem; text-align: center; overflow-wrap: anywhere; }
+#shot-status[data-tone="error"] { color: #ffafbc; }
+.shot-editor { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); background: var(--panel); border-left: 1px solid var(--line); }
+.dice-button { width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid var(--line); background: var(--control); color: var(--muted); display: grid; place-items: center; }
+.dice-button:hover { color: var(--purple); border-color: #5a5285; }
+.dice-button svg { width: 16px; height: 16px; }
+.focus-row { margin-top: 10px; }
 .button:hover:not(:disabled) { filter: brightness(1.13); }
 .primary { background: var(--strong); color: #171127; }
 .secondary { background: #222535; border-color: #373b50; }
 .quiet { color: var(--muted); }
 .quiet:hover:not(:disabled), .icon-button:hover:not(:disabled) { color: var(--text); background: #25283a; }
-#screenstab-link { border-color: var(--line); }
 .accent { color: #dfd7ff; background: #332951; border-color: #4c3d75; }
 .icon-only { width: 38px; padding: 0; }
 .workspace { height: calc(100dvh - 70px); min-height: 440px; display: grid; grid-template-columns: minmax(0,1fr) minmax(350px,410px); }
@@ -149,22 +179,22 @@ details > :nth-child(2), details > :nth-child(2) .field { margin-top: 0; }
   .workspace { height: auto; min-height: 0; grid-template-columns: minmax(0,1fr); }
   .workbench { height: clamp(340px,57dvh,590px); grid-template-rows: 45px minmax(0,1fr) 51px; }
   .workbench-head,.workbench-foot { padding: 0 12px; }
-  .editor { border-left: 0; border-top: 1px solid var(--line); }
+  .editor, .shot-editor { border-left: 0; border-top: 1px solid var(--line); }
 }
-@media (max-width: 620px) {
-  #screenstab-link { width: 38px; padding: 0; }
-  #screenstab-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 720px) {
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mode-switch { margin-left: 2px; }
 }
 @media (max-width: 540px) {
   .topbar { height: 60px; padding: 0 10px; }
   .product, .top-actions { gap: 5px; }
   .product-mark { width: 30px; height: 30px; border-radius: 8px; }
   .product-mark svg { width: 20px; height: 20px; }
-  h1 { font-size: .9rem; }
+  .mode-switch button { padding: 0 8px; font-size: .78rem; min-height: 28px; }
   .top-actions .button { min-height: 34px; padding: 0 8px; font-size: .81rem; }
-  .top-actions .icon-only, #copy, #screenstab-link { width: 33px; padding: 0; }
+  .top-actions .icon-only, #copy { width: 33px; padding: 0; }
   #copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #status { font-size: .72rem; }
+  #status, #shot-status { font-size: .72rem; }
   .quality { font-size: .8rem; gap: 3px; }
 }
 </style>
@@ -178,7 +208,8 @@ details > :nth-child(2), details > :nth-child(2) .field { margin-top: 0; }
     <symbol id="i-card" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16m-6 0v9"/></symbol>
     <symbol id="i-photo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><path d="m4 17 5-4 3 2 4-5 4 4"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-1-3 2-2a3 3 0 0 1 4 4l-2 2m-6 6-2 2a3 3 0 0 1-4-4l2-2"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5m0-5-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
@@ -188,15 +219,21 @@ details > :nth-child(2), details > :nth-child(2) .field { margin-top: 0; }
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
   </svg>
   <header class="topbar">
-    <div class="product"><span class="product-mark"><svg><use href="#i-brand"/></svg></span><h1>Tweet Card Studio</h1></div>
+    <div class="product">
+      <span class="product-mark"><svg><use href="#i-brand"/></svg></span>
+      <h1>Tweet Card Studio</h1>
+      <div class="mode-switch" role="tablist" aria-label="Режим редактора">
+        <button id="mode-tweet" role="tab" aria-selected="true" aria-controls="tweet-workspace"><svg><use href="#i-card"/></svg>Пост X</button>
+        <button id="mode-shot" role="tab" aria-selected="false" aria-controls="shot-workspace" tabindex="-1"><svg><use href="#i-cube"/></svg>Скриншот 3D</button>
+      </div>
+    </div>
     <div class="top-actions">
-      <a id="screenstab-link" class="button quiet" href="https://www.screenstab.com/editor/" target="_blank" rel="noopener noreferrer" title="Открыть Screenstab в новой вкладке" aria-label="Открыть Screenstab в новой вкладке"><svg aria-hidden="true"><use href="#i-external"/></svg><span>Screenstab</span></a>
       <button id="reset" class="button quiet icon-only" title="Сбросить оформление" aria-label="Сбросить оформление"><svg><use href="#i-reset"/></svg></button>
       <button id="copy" class="button secondary"><svg><use href="#i-copy"/></svg><span>Копировать</span></button>
       <button id="download" class="button primary"><svg><use href="#i-download"/></svg><span>Скачать PNG</span></button>
     </div>
   </header>
-  <main class="workspace">
+  <main class="workspace" id="tweet-workspace" role="tabpanel" aria-labelledby="mode-tweet">
     <section class="workbench" aria-labelledby="preview-heading">
       <div class="workbench-head"><h2 id="preview-heading">Предпросмотр</h2><span id="preview-size" class="dimensions"></span></div>
       <div class="viewport" id="viewport">
@@ -379,6 +416,110 @@ details > :nth-child(2), details > :nth-child(2) .field { margin-top: 0; }
             <button id="remove-photo" class="button quiet"><svg><use href="#i-trash"/></svg>Удалить фото</button>
           </div>
         </section>
+      </div>
+    </aside>
+  </main>
+  <main class="workspace" id="shot-workspace" role="tabpanel" aria-labelledby="mode-shot" hidden>
+    <section class="workbench" aria-labelledby="shot-preview-heading">
+      <div class="workbench-head"><h2 id="shot-preview-heading">Скриншот 3D (локальный Screenstab)</h2><span id="shot-preview-size" class="dimensions"></span></div>
+      <div class="viewport" id="shot-viewport">
+        <div class="artboard" id="shot-artboard"><canvas id="shot-preview" aria-label="Предпросмотр 3D-скриншота"></canvas></div>
+      </div>
+      <div class="workbench-foot">
+        <div class="zoom-controls" aria-label="Масштаб предпросмотра">
+          <button id="shot-zoom-out" class="icon-button" title="Уменьшить" aria-label="Уменьшить"><svg><use href="#i-minus"/></svg></button>
+          <output id="shot-zoom-label">100%</output>
+          <button id="shot-zoom-in" class="icon-button" title="Увеличить" aria-label="Увеличить"><svg><use href="#i-plus"/></svg></button>
+          <button id="shot-zoom-fit" class="icon-button fit" title="Уместить в окне" aria-label="Уместить в окне"><svg><use href="#i-fit"/></svg></button>
+        </div>
+        <span id="shot-status" role="status" aria-live="polite"></span>
+        <label class="quality">Экспорт <select id="shot-scale" data-shot="scale" aria-label="Масштаб экспорта 3D"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+      </div>
+    </section>
+    <aside class="shot-editor" aria-label="Настройки 3D-скриншота">
+      <div class="shot-panel" id="shot-panel">
+        <section>
+          <h2>Скриншот</h2>
+          <label class="dropzone" id="shot-dropzone"><svg><use href="#i-photo"/></svg><strong>Загрузить скриншот</strong><span>Выберите файл, перетащите или нажмите Ctrl+V</span><input id="shot-file" type="file" accept="image/*"></label>
+          <div class="shot-actions">
+            <button id="shot-from-tweet" class="button accent" type="button">Взять карточку твита</button>
+            <button id="shot-demo" class="button secondary" type="button">Пример</button>
+          </div>
+          <p class="shot-tip">Тяните холст мышью для наклона, Shift+перетаскивание — сдвиг, колёсико — масштаб.</p>
+        </section>
+        <section>
+          <div class="section-head"><h2>Перспектива 3D</h2><button id="shot-random" class="dice-button" type="button" title="Случайный ракурс" aria-label="Случайный ракурс"><svg><use href="#i-dice"/></svg></button></div>
+          <div class="preset-pills" id="shot-angle-presets" aria-label="Готовые ракурсы">
+            <button type="button" data-angle="flat" aria-pressed="false">Ровно</button>
+            <button type="button" data-angle="left" aria-pressed="false">Слева</button>
+            <button type="button" data-angle="right" aria-pressed="false">Справа</button>
+            <button type="button" data-angle="iso" aria-pressed="false">Изо</button>
+            <button type="button" data-angle="table" aria-pressed="false">Стол</button>
+            <button type="button" data-angle="hero" aria-pressed="true">Герой</button>
+          </div>
+          <label class="range-field">Поворот X (наклон) <output data-shot-val="rotX"></output><input type="range" data-shot="rotX" min="-65" max="65" step="1"></label>
+          <label class="range-field">Поворот Y (поворот) <output data-shot-val="rotY"></output><input type="range" data-shot="rotY" min="-65" max="65" step="1"></label>
+          <label class="range-field">Поворот Z (крен) <output data-shot-val="rotZ"></output><input type="range" data-shot="rotZ" min="-45" max="45" step="1"></label>
+          <label class="range-field">Перспектива (FOV) <output data-shot-val="persp"></output><input type="range" data-shot="persp" min="0.7" max="3.5" step="0.05"></label>
+          <label class="range-field">Масштаб <output data-shot-val="zoom"></output><input type="range" data-shot="zoom" min="35" max="220" step="1"></label>
+          <div class="field-grid two focus-row">
+            <label class="range-field">Сдвиг X <output data-shot-val="panX"></output><input type="range" data-shot="panX" min="-50" max="50" step="1"></label>
+            <label class="range-field">Сдвиг Y <output data-shot-val="panY"></output><input type="range" data-shot="panY" min="-50" max="50" step="1"></label>
+          </div>
+        </section>
+        <section>
+          <h2>Глубина резкости и свет</h2>
+          <label class="range-field">Размытие (tilt-shift) <output data-shot-val="dof"></output><input type="range" data-shot="dof" min="0" max="100" step="1"></label>
+          <label class="range-field">Линия фокуса <output data-shot-val="focusPos"></output><input type="range" data-shot="focusPos" min="0" max="100" step="1"></label>
+          <label class="range-field">Ширина резкости <output data-shot-val="focusRange"></output><input type="range" data-shot="focusRange" min="5" max="80" step="1"></label>
+          <label class="range-field">Угол фокуса <output data-shot-val="focusAngle"></output><input type="range" data-shot="focusAngle" min="-90" max="90" step="1"></label>
+          <label class="range-field">Блик / стекло <output data-shot-val="glare"></output><input type="range" data-shot="glare" min="0" max="100" step="1"></label>
+          <label class="range-field">Угол света <output data-shot-val="lightAngle"></output><input type="range" data-shot="lightAngle" min="0" max="360" step="1"></label>
+          <label class="range-field">Толщина 3D-грани <output data-shot-val="depth"></output><input type="range" data-shot="depth" min="0" max="24" step="1"></label>
+        </section>
+        <details open>
+          <summary>Рамка и тень</summary>
+          <label class="field">Стиль рамки<select data-shot="frameStyle"><option value="none">Без рамки</option><option value="glass">Стеклянная рамка</option><option value="macos-dark">Окно macOS (тёмное)</option><option value="macos-light">Окно macOS (светлое)</option><option value="outline">Тонкая обводка</option></select></label>
+          <label class="range-field">Скругление углов <output data-shot-val="radius"></output><input type="range" data-shot="radius" min="0" max="48" step="1"></label>
+          <label class="range-field">Тень <output data-shot-val="shadow"></output><input type="range" data-shot="shadow" min="0" max="100" step="1"></label>
+          <label class="range-field">Размытие тени <output data-shot-val="shadowBlur"></output><input type="range" data-shot="shadowBlur" min="5" max="100" step="1"></label>
+          <div class="field-grid two focus-row">
+            <label class="range-field">Тень X <output data-shot-val="shadowX"></output><input type="range" data-shot="shadowX" min="-60" max="60" step="1"></label>
+            <label class="range-field">Тень Y <output data-shot-val="shadowY"></output><input type="range" data-shot="shadowY" min="-60" max="80" step="1"></label>
+          </div>
+        </details>
+        <details open>
+          <summary>Холст и фон</summary>
+          <div class="segment formats" id="shot-formats" aria-label="Формат холста 3D">
+            <button type="button" data-shot-format="auto" aria-pressed="false">Авто</button>
+            <button type="button" data-shot-format="wide" aria-pressed="true">16:9</button>
+            <button type="button" data-shot-format="square" aria-pressed="false">1:1</button>
+            <button type="button" data-shot-format="portrait" aria-pressed="false">4:5</button>
+            <button type="button" data-shot-format="fourThree" aria-pressed="false">4:3</button>
+            <button type="button" data-shot-format="custom" aria-pressed="false">Свой</button>
+          </div>
+          <div class="field-grid two" id="shot-custom-frame" hidden>
+            <label class="field">Ширина холста<input type="number" data-shot="frameWidth" min="320" max="2400" step="1"></label>
+            <label class="field">Высота холста<input type="number" data-shot="frameHeight" min="320" max="2800" step="1"></label>
+          </div>
+          <label class="field">Фон<select data-shot="bgMode"><option value="auto">Авто (из скриншота)</option><option value="gradient">Градиент</option><option value="solid">Сплошной цвет</option><option value="image">Изображение</option><option value="transparent">Прозрачный</option></select></label>
+          <div class="preset-grid" id="shot-bg-presets" aria-label="Пресеты градиентов"></div>
+          <div class="field-grid two palette" id="shot-bg-colors">
+            <label class="field">Первый цвет<input type="color" data-shot="bgA"></label>
+            <label class="field" id="shot-bg-second">Второй цвет<input type="color" data-shot="bgB"></label>
+          </div>
+          <label class="range-field" id="shot-bg-angle-field">Угол градиента <output data-shot-val="bgAngle"></output><input type="range" data-shot="bgAngle" min="0" max="360" step="1"></label>
+          <div id="shot-bg-image-row" hidden>
+            <div class="avatar-actions">
+              <label class="button secondary file-button"><svg><use href="#i-plus"/></svg>Загрузить фон<input id="shot-bg-file" type="file" accept="image/*"></label>
+              <button id="shot-remove-bg" class="button quiet icon-only" type="button" title="Удалить фон" aria-label="Удалить фон"><svg><use href="#i-trash"/></svg></button>
+            </div>
+            <label class="range-field">Размытие фона <output data-shot-val="bgBlur"></output><input type="range" data-shot="bgBlur" min="0" max="100" step="1"></label>
+          </div>
+          <label class="range-field">Шум / зерно <output data-shot-val="noise"></output><input type="range" data-shot="noise" min="0" max="40" step="1"></label>
+          <label class="range-field">Виньетка <output data-shot-val="vignette"></output><input type="range" data-shot="vignette" min="0" max="60" step="1"></label>
+          <label class="field">Водяной знак<input data-shot="watermark" maxlength="100" placeholder="Например, @leniniw"></label>
+        </details>
       </div>
     </aside>
   </main>
@@ -1371,8 +1512,8 @@ function fitCardToFrame() {
 }
 $('fit-card').addEventListener('click', fitCardToFrame);
 $('import-form').addEventListener('submit', importTweet);
-$('download').addEventListener('click', () => exportPNG(false));
-$('copy').addEventListener('click', () => exportPNG(true));
+$('download').addEventListener('click', () => (activeMode === 'shot' ? exportShotPNG(false) : exportPNG(false)));
+$('copy').addEventListener('click', () => (activeMode === 'shot' ? exportShotPNG(true) : exportPNG(true)));
 $('clear').addEventListener('click', () => {
   cancelImport();
   for (const key of Object.keys(sample)) state[key] = typeof sample[key] === 'boolean' ? false : '';
@@ -1387,6 +1528,10 @@ $('clear').addEventListener('click', () => {
   document.querySelector('[data-key="name"]').focus();
 });
 $('reset').addEventListener('click', () => {
+  if (activeMode === 'shot') {
+    resetShot();
+    return;
+  }
   Object.assign(state, defaults);
   syncFields();
   savePreferences();
@@ -1448,7 +1593,8 @@ window.addEventListener('paste', (event) => {
   const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
   if (!files.length) return;
   event.preventDefault();
-  void addFiles(files);
+  if (activeMode === 'shot') void loadShotFile(files[0]);
+  else void addFiles(files);
 });
 for (const zone of [$('viewport'), $('dropzone')]) {
   const active = (value) => {
@@ -1474,6 +1620,1224 @@ readPreferences();
 syncFields();
 new ResizeObserver(queueDraw).observe($('viewport'));
 queueDraw();
+
+// ==================== Local Screenstab 3D Screenshot Studio ====================
+const modeKey = 'tweet-card-studio:mode:v1';
+const shotStorageKey = 'tweet-card-studio:screenstab:v1';
+let activeMode = 'tweet';
+
+const shotFrameSizes = {
+  wide: [1600, 900],
+  square: [1080, 1080],
+  portrait: [1080, 1350],
+  fourThree: [1440, 1080],
+};
+const shotBgPresets = [
+  { id: 'lavender', label: 'Лаванда', a: '#c4b5fd', b: '#4f46e5', angle: 135 },
+  { id: 'ocean', label: 'Океан', a: '#38bdf8', b: '#1e3a8a', angle: 135 },
+  { id: 'sunset', label: 'Закат', a: '#fb923c', b: '#db2777', angle: 130 },
+  { id: 'aurora', label: 'Аврора', a: '#34d399', b: '#6366f1', angle: 135 },
+  { id: 'midnight', label: 'Полночь', a: '#334155', b: '#09090b', angle: 145 },
+  { id: 'peach', label: 'Персик', a: '#fda4af', b: '#f59e0b', angle: 125 },
+  { id: 'emerald', label: 'Изумруд', a: '#10b981', b: '#064e3b', angle: 140 },
+  { id: 'slate', label: 'Графит', a: '#64748b', b: '#1e293b', angle: 135 },
+];
+const shotAnglePresets = {
+  flat: { rotX: 0, rotY: 0, rotZ: 0, persp: 1.8, zoom: 82, panX: 0, panY: 0, dof: 0, focusPos: 50, focusRange: 30, focusAngle: 0 },
+  left: { rotX: 12, rotY: 24, rotZ: -4, persp: 1.45, zoom: 86, panX: 0, panY: 0, dof: 26, focusPos: 38, focusRange: 28, focusAngle: -18 },
+  right: { rotX: 12, rotY: -24, rotZ: 4, persp: 1.45, zoom: 86, panX: 0, panY: 0, dof: 26, focusPos: 62, focusRange: 28, focusAngle: 18 },
+  iso: { rotX: 28, rotY: -22, rotZ: 14, persp: 1.35, zoom: 84, panX: 0, panY: 0, dof: 34, focusPos: 48, focusRange: 26, focusAngle: 22 },
+  table: { rotX: 44, rotY: 0, rotZ: 0, persp: 1.15, zoom: 90, panX: 0, panY: -4, dof: 48, focusPos: 56, focusRange: 24, focusAngle: 0 },
+  hero: { rotX: 16, rotY: -24, rotZ: 6, persp: 1.2, zoom: 98, panX: -2, panY: -1, dof: 30, focusPos: 50, focusRange: 34, focusAngle: 14 },
+};
+const shotDefaults = {
+  format: 'wide', frameWidth: 1600, frameHeight: 900,
+  bgMode: 'gradient', bgPreset: 'lavender', bgA: '#c4b5fd', bgB: '#4f46e5', bgAngle: 135, bgBlur: 28,
+  noise: 8, vignette: 16, watermark: '',
+  rotX: 16, rotY: -24, rotZ: 6, persp: 1.2, zoom: 98, panX: -2, panY: -1,
+  dof: 30, focusPos: 50, focusRange: 34, focusAngle: 14,
+  glare: 32, lightAngle: 320, depth: 10,
+  frameStyle: 'macos-dark', radius: 16,
+  shadow: 62, shadowBlur: 48, shadowX: 0, shadowY: 28,
+  scale: 2, anglePreset: 'hero',
+};
+const shotState = { ...shotDefaults };
+const shotFields = all('[data-shot]');
+const shotPreview = $('shot-preview');
+const shotCtx = shotPreview.getContext('2d');
+let shotZoom = null;
+let shotNoticeTimer = 0;
+let shotSaveTimer = 0;
+let shotPending = false;
+let shotSourceImage = null; // HTMLImageElement or HTMLCanvasElement
+let shotSourceURL = null;
+let shotSourceLabel = 'Демо';
+let shotBgImage = null;
+let shotBgURL = null;
+let shotAutoColors = [
+  [0.52, 0.42, 0.92], [0.22, 0.56, 0.94],
+  [0.14, 0.16, 0.34], [0.68, 0.32, 0.82],
+];
+let shotComposed = null; // { canvas, w, h, aspect, edgeColor }
+let shotDirtySource = true;
+let shotDirtyTexture = true;
+let shotDirtyBgTex = false;
+
+// Build gradient preset swatches
+const bgPresetsWrap = $('shot-bg-presets');
+for (const preset of shotBgPresets) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'swatch';
+  btn.dataset.bgPreset = preset.id;
+  btn.title = preset.label;
+  btn.setAttribute('aria-label', 'Фон: ' + preset.label);
+  btn.style.background = `linear-gradient(${preset.angle}deg, ${preset.a}, ${preset.b})`;
+  btn.addEventListener('click', () => {
+    shotState.bgMode = 'gradient';
+    shotState.bgPreset = preset.id;
+    shotState.bgA = preset.a;
+    shotState.bgB = preset.b;
+    shotState.bgAngle = preset.angle;
+    syncShotFields();
+    saveShotPrefs();
+    queueShotDraw();
+  });
+  bgPresetsWrap.append(btn);
+}
+
+function shotStatus(text, error = false) {
+  clearTimeout(shotNoticeTimer);
+  $('shot-status').textContent = text;
+  $('shot-status').dataset.tone = error ? 'error' : '';
+  if (text) shotNoticeTimer = setTimeout(() => {
+    $('shot-status').textContent = '';
+    $('shot-status').dataset.tone = '';
+  }, 4500);
+}
+function hexToRgb01(hex) {
+  const v = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!v) return [0.5, 0.5, 0.7];
+  const n = parseInt(v[1], 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+function nextPOT(value, min = 512, max = 2048) {
+  let p = min;
+  while (p < value && p < max) p *= 2;
+  return Math.min(p, max);
+}
+function buildDemoScreenshot() {
+  const c = document.createElement('canvas');
+  c.width = 1280;
+  c.height = 800;
+  const g = c.getContext('2d');
+  // Sleek dark SaaS dashboard UI
+  g.fillStyle = '#0e1118';
+  g.fillRect(0, 0, 1280, 800);
+  // Sidebar
+  g.fillStyle = '#141925';
+  g.fillRect(0, 0, 236, 800);
+  g.fillStyle = '#232a3c';
+  g.fillRect(236, 0, 1, 800);
+  // Brand pill
+  const bGrad = g.createLinearGradient(28, 30, 62, 64);
+  bGrad.addColorStop(0, '#a78bfa');
+  bGrad.addColorStop(1, '#38bdf8');
+  g.fillStyle = bGrad;
+  rounded(g, 28, 30, 34, 34, 10);
+  g.fill();
+  g.fillStyle = '#f8fafc';
+  g.font = '700 18px system-ui, sans-serif';
+  g.fillText('Pulse Studio', 74, 53);
+  const nav = ['Обзор', 'Аналитика', 'Публикации', 'Медиа', 'Аудитория', 'Настройки'];
+  nav.forEach((label, i) => {
+    const y = 104 + i * 44;
+    if (i === 0) {
+      g.fillStyle = '#27244a';
+      rounded(g, 18, y - 22, 200, 36, 9);
+      g.fill();
+      g.fillStyle = '#c4b5fd';
+    } else {
+      g.fillStyle = '#8b95ad';
+    }
+    g.font = (i === 0 ? '600' : '500') + ' 15px system-ui, sans-serif';
+    g.fillText(label, 48, y + 1);
+    g.fillStyle = i === 0 ? '#a78bfa' : '#475569';
+    g.beginPath();
+    g.arc(32, y - 4, 4, 0, Math.PI * 2);
+    g.fill();
+  });
+  // Main header
+  g.fillStyle = '#f8fafc';
+  g.font = '700 30px system-ui, sans-serif';
+  g.fillText('Сводка за неделю', 278, 66);
+  g.fillStyle = '#8b95ad';
+  g.font = '400 15px system-ui, sans-serif';
+  g.fillText('Охваты, вовлечённость и топ постов в реальном времени', 278, 94);
+  // Action button
+  const btnGrad = g.createLinearGradient(1080, 38, 1236, 76);
+  btnGrad.addColorStop(0, '#8b5cf6');
+  btnGrad.addColorStop(1, '#6366f1');
+  g.fillStyle = btnGrad;
+  rounded(g, 1080, 38, 156, 38, 10);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.font = '600 14px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.fillText('Новый отчёт', 1158, 62);
+  g.textAlign = 'left';
+  // KPI Cards
+  const kpis = [
+    ['Просмотры', '482.6K', '+24.8%', '#38bdf8'],
+    ['Реакции', '38.4K', '+18.2%', '#a78bfa'],
+    ['Подписчики', '+6,940', '+31.5%', '#34d399'],
+  ];
+  kpis.forEach(([title, val, delta, accent], i) => {
+    const x = 278 + i * 326;
+    g.fillStyle = '#161c29';
+    rounded(g, x, 130, 306, 128, 16);
+    g.fill();
+    g.strokeStyle = '#263046';
+    g.lineWidth = 1.5;
+    g.stroke();
+    g.fillStyle = '#94a3b8';
+    g.font = '500 15px system-ui, sans-serif';
+    g.fillText(title, x + 22, 164);
+    g.fillStyle = '#f8fafc';
+    g.font = '700 34px system-ui, sans-serif';
+    g.fillText(val, x + 22, 212);
+    g.fillStyle = accent;
+    g.font = '600 14px system-ui, sans-serif';
+    g.fillText(delta, x + 22, 238);
+    // Mini sparkline
+    g.strokeStyle = accent;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    const pts = [0.7, 0.55, 0.65, 0.4, 0.48, 0.25, 0.15];
+    pts.forEach((p, idx) => {
+      const px = x + 195 + idx * 15;
+      const py = 186 + p * 46;
+      if (idx === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    });
+    g.stroke();
+  });
+  // Main Chart Card
+  g.fillStyle = '#161c29';
+  rounded(g, 278, 284, 958, 308, 18);
+  g.fill();
+  g.strokeStyle = '#263046';
+  g.lineWidth = 1.5;
+  g.stroke();
+  g.fillStyle = '#f8fafc';
+  g.font = '650 18px system-ui, sans-serif';
+  g.fillText('Динамика охватов', 306, 322);
+  g.fillStyle = '#64748b';
+  g.font = '400 13px system-ui, sans-serif';
+  for (let row = 0; row < 4; row++) {
+    const gy = 368 + row * 48;
+    g.strokeStyle = '#222b3d';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(306, gy);
+    g.lineTo(1208, gy);
+    g.stroke();
+  }
+  const wave = [0.78, 0.66, 0.72, 0.52, 0.58, 0.34, 0.42, 0.22, 0.28, 0.14, 0.19, 0.08];
+  const areaGrad = g.createLinearGradient(0, 355, 0, 560);
+  areaGrad.addColorStop(0, 'rgba(139,92,246,0.42)');
+  areaGrad.addColorStop(1, 'rgba(56,189,248,0.0)');
+  const lineGrad = g.createLinearGradient(306, 0, 1208, 0);
+  lineGrad.addColorStop(0, '#38bdf8');
+  lineGrad.addColorStop(0.5, '#a78bfa');
+  lineGrad.addColorStop(1, '#f472b6');
+  g.beginPath();
+  wave.forEach((p, idx) => {
+    const px = 306 + idx * (902 / (wave.length - 1));
+    const py = 358 + p * 175;
+    if (idx === 0) g.moveTo(px, py);
+    else {
+      const prevX = 306 + (idx - 1) * (902 / (wave.length - 1));
+      const prevY = 358 + wave[idx - 1] * 175;
+      const cx = (prevX + px) / 2;
+      g.bezierCurveTo(cx, prevY, cx, py, px, py);
+    }
+  });
+  g.strokeStyle = lineGrad;
+  g.lineWidth = 4;
+  g.stroke();
+  g.lineTo(1208, 558);
+  g.lineTo(306, 558);
+  g.closePath();
+  g.fillStyle = areaGrad;
+  g.fill();
+  // Bottom cards
+  const rows = [
+    ['Финал турнира · обзор матча', '142.3K', '9.4%'],
+    ['Разбор обновлений и патчей', '98.1K', '7.8%'],
+    ['Интервью с капитаном команды', '76.4K', '8.1%'],
+  ];
+  g.fillStyle = '#161c29';
+  rounded(g, 278, 616, 958, 152, 16);
+  g.fill();
+  g.strokeStyle = '#263046';
+  g.lineWidth = 1.5;
+  g.stroke();
+  rows.forEach(([title, views, er], i) => {
+    const ry = 656 + i * 40;
+    g.fillStyle = '#e2e8f0';
+    g.font = '500 15px system-ui, sans-serif';
+    g.fillText(title, 306, ry);
+    g.fillStyle = '#94a3b8';
+    g.fillText(views + ' просмотров', 860, ry);
+    g.fillStyle = '#34d399';
+    g.fillText('ER ' + er, 1126, ry);
+    if (i < 2) {
+      g.fillStyle = '#222b3d';
+      g.fillRect(306, ry + 16, 902, 1);
+    }
+  });
+  return c;
+}
+function sampleAutoColors(img) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 4;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 4, 4);
+    const data = g.getImageData(0, 0, 4, 4).data;
+    const pick = (x, y) => {
+      const i = (y * 4 + x) * 4;
+      let r = data[i] / 255, gr = data[i + 1] / 255, b = data[i + 2] / 255;
+      // Gently boost saturation so dark screenshots still yield attractive ambient glow
+      const avg = (r + gr + b) / 3;
+      r = clamp(avg + (r - avg) * 1.45, 0.06, 0.96);
+      gr = clamp(avg + (gr - avg) * 1.45, 0.06, 0.96);
+      b = clamp(avg + (b - avg) * 1.45, 0.06, 0.96);
+      return [r, gr, b];
+    };
+    shotAutoColors = [pick(0, 0), pick(3, 0), pick(0, 3), pick(3, 3)];
+  } catch {
+    shotAutoColors = [[0.52, 0.42, 0.92], [0.22, 0.56, 0.94], [0.14, 0.16, 0.34], [0.68, 0.32, 0.82]];
+  }
+}
+function buildShotSourceCanvas() {
+  const src = shotSourceImage || buildDemoScreenshot();
+  const sw = src.naturalWidth || src.width;
+  const sh = src.naturalHeight || src.height;
+  const maxDim = 1920;
+  const k = Math.min(1, maxDim / Math.max(sw, sh));
+  const dw = Math.max(64, Math.round(sw * k));
+  const dh = Math.max(64, Math.round(sh * k));
+  const style = shotState.frameStyle;
+  let bezel = 0, topBar = 0;
+  if (style === 'glass') bezel = Math.round(clamp(Math.min(dw, dh) * 0.028, 12, 34));
+  else if (style === 'macos-dark' || style === 'macos-light') topBar = Math.round(clamp(dh * 0.055, 32, 48));
+  else if (style === 'outline') bezel = Math.round(clamp(Math.min(dw, dh) * 0.008, 4, 10));
+  const cw = dw + bezel * 2;
+  const ch = dh + bezel * 2 + topBar;
+  const c = document.createElement('canvas');
+  c.width = cw;
+  c.height = ch;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  let edgeColor = [0.25, 0.27, 0.36];
+  if (style === 'glass') {
+    const grad = g.createLinearGradient(0, 0, cw, ch);
+    grad.addColorStop(0, 'rgba(255,255,255,0.38)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.16)');
+    grad.addColorStop(1, 'rgba(255,255,255,0.28)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, cw, ch);
+    const innerR = Math.max(4, shotState.radius * 0.7);
+    g.save();
+    rounded(g, bezel, bezel, dw, dh, innerR);
+    g.clip();
+    g.drawImage(src, bezel, bezel, dw, dh);
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.45)';
+    g.lineWidth = 2;
+    rounded(g, bezel, bezel, dw, dh, innerR);
+    g.stroke();
+    edgeColor = [0.76, 0.8, 0.9];
+  } else if (style === 'macos-dark' || style === 'macos-light') {
+    const dark = style === 'macos-dark';
+    g.fillStyle = dark ? '#1f2330' : '#f1f3f7';
+    g.fillRect(0, 0, cw, ch);
+    g.fillStyle = dark ? '#2f3445' : '#dadfe9';
+    g.fillRect(0, topBar - 1, cw, 1);
+    // Traffic lights
+    const dotY = topBar / 2;
+    const dotR = clamp(topBar * 0.16, 4.5, 7);
+    const gap = dotR * 3.1;
+    const startX = clamp(topBar * 0.55, 16, 26);
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((color, i) => {
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(startX + i * gap, dotY, dotR, 0, Math.PI * 2);
+      g.fill();
+    });
+    // Subtle address bar pill
+    const pillW = Math.min(cw * 0.38, 380);
+    const pillH = Math.round(topBar * 0.56);
+    g.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)';
+    rounded(g, (cw - pillW) / 2, (topBar - pillH) / 2, pillW, pillH, pillH / 2);
+    g.fill();
+    g.drawImage(src, 0, topBar, dw, dh);
+    edgeColor = dark ? [0.22, 0.25, 0.34] : [0.78, 0.82, 0.88];
+  } else if (style === 'outline') {
+    g.fillStyle = 'rgba(255,255,255,0.28)';
+    g.fillRect(0, 0, cw, ch);
+    g.drawImage(src, bezel, bezel, dw, dh);
+    edgeColor = [0.68, 0.72, 0.82];
+  } else {
+    g.drawImage(src, 0, 0, dw, dh);
+    try {
+      const sample = g.getImageData(Math.min(dw - 1, Math.round(dw * 0.5)), Math.min(dh - 1, Math.max(2, Math.round(dh * 0.04))), 1, 1).data;
+      if (sample[3] > 200) edgeColor = [sample[0] / 255 * 0.88, sample[1] / 255 * 0.88, sample[2] / 255 * 0.88];
+    } catch {
+      edgeColor = [0.26, 0.28, 0.38];
+    }
+  }
+  if (style === 'none') {
+    const lum = edgeColor[0] * 0.299 + edgeColor[1] * 0.587 + edgeColor[2] * 0.114;
+    if (lum < 0.05) edgeColor = [0.22, 0.24, 0.32];
+  }
+  shotComposed = { canvas: c, w: cw, h: ch, aspect: cw / ch, edgeColor };
+  shotDirtySource = false;
+  shotDirtyTexture = true;
+}
+
+// ---------- WebGL 3D Renderer ----------
+const shotGLCanvas = document.createElement('canvas');
+const gl = shotGLCanvas.getContext('webgl', {
+  alpha: true,
+  antialias: true,
+  premultipliedAlpha: false,
+  preserveDrawingBuffer: true,
+});
+let shotProg = null;
+let shotLoc = {};
+let shotTex = null;
+let shotBgTex = null;
+const shotMaxTex = gl ? Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048) : 2048;
+
+const shotVS = `
+attribute vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+const shotFS = `
+precision highp float;
+
+uniform sampler2D uTex;
+uniform sampler2D uBgTex;
+uniform vec2 uOutSize;
+uniform vec2 uLogicalSize;
+uniform vec2 uCardSize;
+uniform float uRadius;
+uniform float uScale;
+uniform vec2 uPan;
+uniform mat3 uBasis;
+uniform float uCamDist;
+uniform float uDepth;
+uniform vec3 uEdgeColor;
+uniform float uGlare;
+uniform float uLightAngle;
+uniform float uShadow;
+uniform float uShadowBlur;
+uniform vec2 uShadowOffset;
+uniform float uDofAmount;
+uniform float uFocusPos;
+uniform float uFocusRange;
+uniform float uFocusAngle;
+uniform int uBgMode;
+uniform vec3 uBgC0;
+uniform vec3 uBgC1;
+uniform vec3 uBgC2;
+uniform vec3 uBgC3;
+uniform float uBgAngle;
+uniform float uBgAspect;
+uniform float uBgBlur;
+uniform float uNoise;
+uniform float uVignette;
+
+float sdRoundedRect(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + vec2(r);
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+bool castPlane(vec2 s, float zOff, out vec2 local) {
+  vec3 U = uBasis[0];
+  vec3 V = uBasis[1];
+  vec3 N = uBasis[2];
+  vec3 C = vec3(0.0, 0.0, uCamDist);
+  vec3 dir = vec3(s.x, s.y, -uCamDist);
+  float denom = dot(dir, N);
+  if (abs(denom) < 0.0002) { local = vec2(0.0); return false; }
+  float t = (zOff - dot(C, N)) / denom;
+  if (t <= 0.01 || t > 60.0) { local = vec2(0.0); return false; }
+  vec3 H = C + t * dir - zOff * N;
+  local = vec2(dot(H, U), dot(H, V));
+  return true;
+}
+
+vec4 over(vec4 top, vec4 bot) {
+  float outA = top.a + bot.a * (1.0 - top.a);
+  vec3 outRgb = outA > 0.0001 ? (top.rgb * top.a + bot.rgb * bot.a * (1.0 - top.a)) / outA : vec3(0.0);
+  return vec4(outRgb, outA);
+}
+
+vec4 sampleCardAt(vec2 s, int edgeSteps) {
+  vec2 halfCard = uCardSize * 0.5 * uScale;
+  float r = min(uRadius * uScale, min(halfCard.x, halfCard.y));
+  vec2 lightDir = vec2(cos(uLightAngle), sin(uLightAngle));
+  vec2 l0;
+  vec4 result = vec4(0.0);
+  if (castPlane(s, 0.0, l0)) {
+    vec2 lx, ly;
+    float aa = 1.0;
+    if (castPlane(s + vec2(1.0, 0.0), 0.0, lx) && castPlane(s + vec2(0.0, 1.0), 0.0, ly)) {
+      aa = max(0.75, 0.5 * (length(lx - l0) + length(ly - l0)));
+    }
+    float sd = sdRoundedRect(l0, halfCard, r);
+    float cov = 1.0 - smoothstep(-aa * 0.5, aa * 0.5, sd);
+    if (cov > 0.001) {
+      vec2 uv = vec2(l0.x / (halfCard.x * 2.0) + 0.5, 0.5 - l0.y / (halfCard.y * 2.0));
+      vec4 tex = texture2D(uTex, clamp(uv, 0.0, 1.0));
+      vec3 rgb = tex.rgb;
+      if (uGlare > 0.001) {
+        vec2 glDir = normalize(vec2(lightDir.x, -lightDir.y));
+        float g1 = pow(max(0.0, 1.0 - abs(dot(uv - vec2(0.32, 0.28), glDir) * 1.45)), 2.4) * 0.28;
+        float g2 = smoothstep(0.1, 0.9, dot(uv - 0.5, -glDir) + 0.5) * 0.14;
+        float g3 = smoothstep(0.18, 0.0, abs(dot(uv - vec2(0.45, 0.42), normalize(vec2(0.72, -0.69))))) * 0.15;
+        rgb = min(vec3(1.0), rgb + vec3(g1 + g2 + g3) * uGlare);
+      }
+      result = vec4(rgb, cov * tex.a);
+    }
+  }
+  if (uDepth > 0.5 && result.a < 0.995) {
+    float maxD = uDepth * uScale;
+    vec4 edgeCol = vec4(0.0);
+    for (int k = 1; k <= 12; k++) {
+      if (k > edgeSteps) break;
+      float frac = float(k) / float(edgeSteps);
+      vec2 lk;
+      if (castPlane(s, -maxD * frac, lk)) {
+        float sdk = sdRoundedRect(lk, halfCard, r);
+        if (sdk <= 0.65) {
+          float shade = mix(1.08, 0.42, frac);
+          vec2 dirL = length(lk) > 0.001 ? normalize(lk) : vec2(0.0, 1.0);
+          float rim = 0.85 + 0.35 * dot(dirL, lightDir);
+          edgeCol = vec4(clamp(uEdgeColor * shade * rim, 0.0, 1.0), 1.0);
+          break;
+        }
+      }
+    }
+    if (edgeCol.a > 0.0) result = over(result, edgeCol);
+  }
+  return result;
+}
+
+vec4 sampleBackground(vec2 fragLogical) {
+  vec2 uv = vec2(fragLogical.x / uLogicalSize.x, fragLogical.y / uLogicalSize.y);
+  if (uBgMode == 3) return vec4(0.0);
+  if (uBgMode == 2) return vec4(uBgC0, 1.0);
+  if (uBgMode == 0) {
+    vec3 top = mix(uBgC0, uBgC1, smoothstep(0.0, 1.0, uv.x));
+    vec3 bot = mix(uBgC2, uBgC3, smoothstep(0.0, 1.0, uv.x));
+    vec3 mesh = mix(bot, top, smoothstep(0.0, 1.0, uv.y));
+    float glow = 1.0 - smoothstep(0.0, 0.9, length(uv - vec2(0.5, 0.52)));
+    return vec4(min(vec3(1.0), mesh + glow * 0.06), 1.0);
+  }
+  if (uBgMode == 1) {
+    vec2 gDir = vec2(sin(uBgAngle), -cos(uBgAngle));
+    float t = clamp(dot(vec2(uv.x - 0.5, 0.5 - uv.y), gDir) + 0.5, 0.0, 1.0);
+    vec3 grad = mix(uBgC0, uBgC1, smoothstep(0.0, 1.0, t));
+    float glow = (1.0 - smoothstep(0.0, 0.95, length(uv - vec2(0.5, 0.45)))) * 0.07;
+    return vec4(min(vec3(1.0), grad + glow), 1.0);
+  }
+  // Image background (cover mapped + optional blur)
+  float viewAspect = uLogicalSize.x / max(1.0, uLogicalSize.y);
+  vec2 bUv = vec2(uv.x, 1.0 - uv.y);
+  if (uBgAspect > viewAspect) {
+    bUv.x = (bUv.x - 0.5) * (viewAspect / uBgAspect) + 0.5;
+  } else {
+    bUv.y = (bUv.y - 0.5) * (uBgAspect / viewAspect) + 0.5;
+  }
+  if (uBgBlur <= 0.005) return vec4(texture2D(uBgTex, clamp(bUv, 0.0, 1.0)).rgb, 1.0);
+  vec3 acc = vec3(0.0);
+  float br = uBgBlur * 0.05;
+  for (int i = 0; i < 16; i++) {
+    float fi = float(i);
+    float ang = fi * 2.39996323;
+    float rad = sqrt((fi + 0.5) / 16.0) * br;
+    acc += texture2D(uBgTex, clamp(bUv + vec2(cos(ang), sin(ang)) * rad, 0.0, 1.0)).rgb;
+  }
+  return vec4(acc / 16.0, 1.0);
+}
+
+void main() {
+  vec2 fragLogical = (gl_FragCoord.xy / uOutSize) * uLogicalSize;
+  vec2 s = vec2(fragLogical.x - uLogicalSize.x * 0.5, fragLogical.y - uLogicalSize.y * 0.5) - vec2(uPan.x, -uPan.y);
+
+  vec4 bg = sampleBackground(fragLogical);
+
+  // Soft perspective-projected drop shadow
+  vec4 shLayer = vec4(0.0);
+  if (uShadow > 0.001) {
+    vec2 shS = s - vec2(uShadowOffset.x, -uShadowOffset.y);
+    vec2 shLocal;
+    if (castPlane(shS, -uDepth * uScale * 0.5, shLocal)) {
+      vec2 halfCard = uCardSize * 0.5 * uScale;
+      float r = min(uRadius * uScale, min(halfCard.x, halfCard.y));
+      float d = sdRoundedRect(shLocal, halfCard, r);
+      float w1 = pow(clamp(1.0 - (d + uShadowBlur * 0.25) / max(1.0, uShadowBlur * 2.3), 0.0, 1.0), 2.1) * 0.56;
+      float w2 = pow(clamp(1.0 - (d + uShadowBlur * 0.08) / max(1.0, uShadowBlur * 0.78), 0.0, 1.0), 1.8) * 0.34;
+      shLayer = vec4(0.02, 0.02, 0.06, clamp((w1 + w2 * (1.0 - w1)) * uShadow, 0.0, 0.86));
+    }
+  }
+
+  // Depth-of-field / Tilt-Shift bokeh blur (Vogel golden-angle disk)
+  vec4 cardCol;
+  float blurPx = 0.0;
+  if (uDofAmount > 0.001) {
+    vec2 fc = vec2(fragLogical.x / uLogicalSize.x, 1.0 - fragLogical.y / uLogicalSize.y);
+    vec2 fDir = vec2(sin(uFocusAngle), cos(uFocusAngle));
+    float fCoord = dot(fc - 0.5, fDir) + 0.5;
+    float band = abs(fCoord - uFocusPos);
+    float bf = smoothstep(uFocusRange * 0.5, uFocusRange * 0.5 + 0.32, band);
+    blurPx = bf * uDofAmount * min(uLogicalSize.x, uLogicalSize.y) * 0.032;
+  }
+  if (blurPx > 0.45) {
+    vec3 accRgb = vec3(0.0);
+    float accA = 0.0;
+    for (int i = 0; i < 24; i++) {
+      float fi = float(i);
+      float ang = fi * 2.39996323;
+      float rad = sqrt((fi + 0.5) / 24.0) * blurPx;
+      vec4 tap = sampleCardAt(s + vec2(cos(ang), sin(ang)) * rad, 5);
+      accRgb += tap.rgb * tap.a;
+      accA += tap.a;
+    }
+    float outA = accA / 24.0;
+    cardCol = outA > 0.0001 ? vec4(accRgb / accA, outA) : vec4(0.0);
+  } else {
+    cardCol = sampleCardAt(s, 12);
+  }
+
+  vec4 col = over(shLayer, bg);
+  col = over(cardCol, col);
+
+  // Subtle film grain & vignette
+  if (col.a > 0.001) {
+    vec2 uv = fragLogical / uLogicalSize;
+    if (uVignette > 0.001 && uBgMode != 3) {
+      float vig = smoothstep(0.42, 1.15, length((uv - 0.5) * vec2(1.15, 1.0)));
+      col.rgb *= 1.0 - vig * uVignette * 0.68;
+    }
+    if (uNoise > 0.001) {
+      float rnd = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+      col.rgb = clamp(col.rgb + rnd * uNoise * 0.24, 0.0, 1.0);
+    }
+  }
+  gl_FragColor = col;
+}`;
+
+function compileShader(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(sh) || 'Shader compile error');
+  }
+  return sh;
+}
+function initShotGL() {
+  if (!gl) return false;
+  try {
+    const vs = compileShader(gl.VERTEX_SHADER, shotVS);
+    const fs = compileShader(gl.FRAGMENT_SHADER, shotFS);
+    shotProg = gl.createProgram();
+    gl.attachShader(shotProg, vs);
+    gl.attachShader(shotProg, fs);
+    gl.linkProgram(shotProg);
+    if (!gl.getProgramParameter(shotProg, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(shotProg) || 'Link error');
+    }
+    gl.useProgram(shotProg);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const pos = gl.getAttribLocation(shotProg, 'aPos');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+    const names = [
+      'uTex', 'uBgTex', 'uOutSize', 'uLogicalSize', 'uCardSize', 'uRadius', 'uScale',
+      'uPan', 'uBasis', 'uCamDist', 'uDepth', 'uEdgeColor', 'uGlare', 'uLightAngle',
+      'uShadow', 'uShadowBlur', 'uShadowOffset', 'uDofAmount', 'uFocusPos', 'uFocusRange',
+      'uFocusAngle', 'uBgMode', 'uBgC0', 'uBgC1', 'uBgC2', 'uBgC3', 'uBgAngle',
+      'uBgAspect', 'uBgBlur', 'uNoise', 'uVignette',
+    ];
+    for (const n of names) shotLoc[n] = gl.getUniformLocation(shotProg, n);
+    shotTex = gl.createTexture();
+    shotBgTex = gl.createTexture();
+    // Initialize 1x1 fallback textures
+    const init1x1 = (tex) => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30, 32, 48, 255]));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    };
+    init1x1(shotTex);
+    init1x1(shotBgTex);
+    return true;
+  } catch (err) {
+    shotStatus('WebGL недоступен: ' + err.message, true);
+    shotProg = null;
+    return false;
+  }
+}
+const shotGLReady = initShotGL();
+
+function uploadShotTexture() {
+  if (!shotGLReady || !shotComposed) return;
+  const potW = nextPOT(shotComposed.w, 512, shotMaxTex);
+  const potH = nextPOT(shotComposed.h, 512, shotMaxTex);
+  const potCanvas = document.createElement('canvas');
+  potCanvas.width = potW;
+  potCanvas.height = potH;
+  const pg = potCanvas.getContext('2d');
+  pg.imageSmoothingEnabled = true;
+  pg.imageSmoothingQuality = 'high';
+  pg.drawImage(shotComposed.canvas, 0, 0, potW, potH);
+  gl.bindTexture(gl.TEXTURE_2D, shotTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, potCanvas);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  shotDirtyTexture = false;
+}
+function uploadShotBgTexture() {
+  if (!shotGLReady || !shotBgImage) return;
+  gl.bindTexture(gl.TEXTURE_2D, shotBgTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shotBgImage);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  shotDirtyBgTex = false;
+}
+function computeShotBasis(rxDeg, ryDeg, rzDeg) {
+  const d = Math.PI / 180;
+  const rx = rxDeg * d, ry = ryDeg * d, rz = rzDeg * d;
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  // R = Rz * Rx * Ry applied to basis columns (1,0,0), (0,1,0), (0,0,1)
+  const mul = (vx, vy, vz) => {
+    // Ry
+    const x1 = vx * cy + vz * sy;
+    const y1 = vy;
+    const z1 = -vx * sy + vz * cy;
+    // Rx
+    const x2 = x1;
+    const y2 = y1 * cx - z1 * sx;
+    const z2 = y1 * sx + z1 * cx;
+    // Rz
+    return [x2 * cz - y2 * sz, x2 * sz + y2 * cz, z2];
+  };
+  const u = mul(1, 0, 0);
+  const v = mul(0, 1, 0);
+  const n = mul(0, 0, 1);
+  // GLSL mat3 is column-major
+  return new Float32Array([...u, ...v, ...n]);
+}
+function shotCanvasDimensions() {
+  if (shotState.format === 'auto') {
+    const cw = shotComposed ? shotComposed.w : 1280;
+    const ch = shotComposed ? shotComposed.h : 800;
+    const pad = Math.round(Math.min(cw, ch) * 0.16);
+    const w = clamp(cw + pad * 2, 480, 2400);
+    const h = clamp(ch + pad * 2, 360, 2400);
+    return [w, h];
+  }
+  if (shotState.format === 'custom') return [shotState.frameWidth, shotState.frameHeight];
+  return shotFrameSizes[shotState.format] || shotFrameSizes.wide;
+}
+function renderShotTo(targetCanvas, outW, outH) {
+  if (!shotGLReady) return false;
+  if (shotDirtySource || !shotComposed) buildShotSourceCanvas();
+  if (shotDirtyTexture) uploadShotTexture();
+  if (shotDirtyBgTex) uploadShotBgTexture();
+  const [logicalW, logicalH] = shotCanvasDimensions();
+  const cardFit = Math.min((logicalW * 0.8) / shotComposed.w, (logicalH * 0.8) / shotComposed.h);
+  const cardW = shotComposed.w * cardFit;
+  const cardH = shotComposed.h * cardFit;
+
+  if (shotGLCanvas.width !== outW) shotGLCanvas.width = outW;
+  if (shotGLCanvas.height !== outH) shotGLCanvas.height = outH;
+  gl.viewport(0, 0, outW, outH);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(shotProg);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, shotTex);
+  gl.uniform1i(shotLoc.uTex, 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, shotBgTex);
+  gl.uniform1i(shotLoc.uBgTex, 1);
+
+  gl.uniform2f(shotLoc.uOutSize, outW, outH);
+  gl.uniform2f(shotLoc.uLogicalSize, logicalW, logicalH);
+  gl.uniform2f(shotLoc.uCardSize, cardW, cardH);
+  gl.uniform1f(shotLoc.uRadius, shotState.radius);
+  gl.uniform1f(shotLoc.uScale, shotState.zoom / 100);
+  gl.uniform2f(shotLoc.uPan, (shotState.panX / 100) * logicalW, (shotState.panY / 100) * logicalH);
+  gl.uniformMatrix3fv(shotLoc.uBasis, false, computeShotBasis(shotState.rotX, shotState.rotY, shotState.rotZ));
+  gl.uniform1f(shotLoc.uCamDist, Math.max(logicalW, logicalH) * shotState.persp);
+  gl.uniform1f(shotLoc.uDepth, shotState.depth);
+  gl.uniform3fv(shotLoc.uEdgeColor, shotComposed.edgeColor);
+  gl.uniform1f(shotLoc.uGlare, shotState.glare / 100);
+  gl.uniform1f(shotLoc.uLightAngle, shotState.lightAngle * Math.PI / 180);
+  gl.uniform1f(shotLoc.uShadow, shotState.shadow / 100);
+  gl.uniform1f(shotLoc.uShadowBlur, shotState.shadowBlur * 1.4);
+  gl.uniform2f(shotLoc.uShadowOffset, shotState.shadowX * 1.4, shotState.shadowY * 1.4);
+  gl.uniform1f(shotLoc.uDofAmount, shotState.dof / 100);
+  gl.uniform1f(shotLoc.uFocusPos, shotState.focusPos / 100);
+  gl.uniform1f(shotLoc.uFocusRange, shotState.focusRange / 100);
+  gl.uniform1f(shotLoc.uFocusAngle, shotState.focusAngle * Math.PI / 180);
+
+  let bgModeInt = 1;
+  if (shotState.bgMode === 'auto') bgModeInt = 0;
+  else if (shotState.bgMode === 'gradient') bgModeInt = 1;
+  else if (shotState.bgMode === 'solid') bgModeInt = 2;
+  else if (shotState.bgMode === 'transparent') bgModeInt = 3;
+  else if (shotState.bgMode === 'image') bgModeInt = shotBgImage ? 4 : 1;
+  gl.uniform1i(shotLoc.uBgMode, bgModeInt);
+
+  if (bgModeInt === 0) {
+    gl.uniform3fv(shotLoc.uBgC0, shotAutoColors[0]);
+    gl.uniform3fv(shotLoc.uBgC1, shotAutoColors[1]);
+    gl.uniform3fv(shotLoc.uBgC2, shotAutoColors[2]);
+    gl.uniform3fv(shotLoc.uBgC3, shotAutoColors[3]);
+  } else {
+    gl.uniform3fv(shotLoc.uBgC0, hexToRgb01(shotState.bgA));
+    gl.uniform3fv(shotLoc.uBgC1, hexToRgb01(shotState.bgB));
+    gl.uniform3fv(shotLoc.uBgC2, hexToRgb01(shotState.bgA));
+    gl.uniform3fv(shotLoc.uBgC3, hexToRgb01(shotState.bgB));
+  }
+  gl.uniform1f(shotLoc.uBgAngle, shotState.bgAngle * Math.PI / 180);
+  gl.uniform1f(shotLoc.uBgAspect, shotBgImage ? (shotBgImage.naturalWidth || shotBgImage.width) / Math.max(1, shotBgImage.naturalHeight || shotBgImage.height) : 1);
+  gl.uniform1f(shotLoc.uBgBlur, shotState.bgBlur / 100);
+  gl.uniform1f(shotLoc.uNoise, shotState.noise / 100);
+  gl.uniform1f(shotLoc.uVignette, shotState.vignette / 100);
+
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  if (targetCanvas.width !== outW) targetCanvas.width = outW;
+  if (targetCanvas.height !== outH) targetCanvas.height = outH;
+  const g = targetCanvas.getContext('2d');
+  g.clearRect(0, 0, outW, outH);
+  g.drawImage(shotGLCanvas, 0, 0);
+
+  const wm = shotState.watermark.trim();
+  if (wm) {
+    const pxScale = outW / logicalW;
+    const fSize = Math.round(Math.max(14, logicalH * 0.022) * pxScale);
+    g.font = `600 ${fSize}px system-ui, sans-serif`;
+    g.textAlign = 'right';
+    g.textBaseline = 'bottom';
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.fillText(wm, outW - 22 * pxScale + 1, outH - 18 * pxScale + 1);
+    g.fillStyle = 'rgba(255,255,255,0.78)';
+    g.fillText(wm, outW - 22 * pxScale, outH - 18 * pxScale);
+  }
+  return true;
+}
+function updateShotPreview() {
+  if (activeMode !== 'shot') return;
+  if (shotDirtySource || !shotComposed) buildShotSourceCanvas();
+  const [logicalW, logicalH] = shotCanvasDimensions();
+  const view = $('shot-viewport');
+  const fit = Math.min(1, Math.max(1, view.clientWidth - 65) / logicalW, Math.max(1, view.clientHeight - 65) / logicalH);
+  const displayScale = shotZoom ?? fit;
+  const rasterScale = Math.min(displayScale * Math.min(window.devicePixelRatio || 1, 1.75), 1.25, 1920 / Math.max(logicalW, logicalH));
+  const outW = Math.max(1, Math.ceil(logicalW * rasterScale));
+  const outH = Math.max(1, Math.ceil(logicalH * rasterScale));
+  renderShotTo(shotPreview, outW, outH);
+  shotPreview.style.width = logicalW * displayScale + 'px';
+  shotPreview.style.height = logicalH * displayScale + 'px';
+  const expW = logicalW * shotState.scale;
+  const expH = logicalH * shotState.scale;
+  $('shot-preview-size').textContent = `${expW} × ${expH} px`;
+  $('shot-zoom-label').value = Math.round(displayScale * 100) + '%';
+  $('shot-zoom-in').disabled = displayScale >= 2;
+  $('shot-zoom-out').disabled = displayScale <= 0.12;
+  $('shot-zoom-fit').setAttribute('aria-pressed', shotZoom === null);
+}
+function queueShotDraw() {
+  if (shotPending || activeMode !== 'shot') return;
+  shotPending = true;
+  requestAnimationFrame(() => {
+    shotPending = false;
+    updateShotPreview();
+  });
+}
+function formatShotOutput(key, value) {
+  if (['rotX', 'rotY', 'rotZ', 'focusAngle', 'lightAngle', 'bgAngle'].includes(key)) return value + '°';
+  if (key === 'persp') return Number(value).toFixed(2).replace('.', ',');
+  if (['radius', 'depth', 'shadowX', 'shadowY'].includes(key)) return value + ' px';
+  return value + '%';
+}
+function syncShotFields() {
+  for (const field of shotFields) {
+    const key = field.dataset.shot;
+    if (field.type === 'checkbox') field.checked = Boolean(shotState[key]);
+    else if (String(shotState[key]) !== field.value) field.value = shotState[key];
+  }
+  for (const out of all('[data-shot-val]')) {
+    out.value = formatShotOutput(out.dataset.shotVal, shotState[out.dataset.shotVal]);
+  }
+  for (const btn of all('[data-shot-format]')) btn.setAttribute('aria-pressed', btn.dataset.shotFormat === shotState.format);
+  for (const btn of all('[data-angle]')) btn.setAttribute('aria-pressed', btn.dataset.angle === shotState.anglePreset);
+  for (const btn of all('[data-bg-preset]')) btn.setAttribute('aria-pressed', shotState.bgMode === 'gradient' && btn.dataset.bgPreset === shotState.bgPreset);
+  $('shot-custom-frame').hidden = shotState.format !== 'custom';
+  $('shot-bg-colors').hidden = !['gradient', 'solid'].includes(shotState.bgMode);
+  $('shot-bg-second').hidden = shotState.bgMode !== 'gradient';
+  $('shot-bg-angle-field').hidden = shotState.bgMode !== 'gradient';
+  $('shot-bg-image-row').hidden = shotState.bgMode !== 'image';
+  $('shot-remove-bg').disabled = !shotBgImage;
+}
+function readShotPrefs() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(shotStorageKey) || '{}');
+    if (!saved) return;
+    if (['auto', 'custom', ...Object.keys(shotFrameSizes)].includes(saved.format)) shotState.format = saved.format;
+    if (typeof saved.bgPreset === 'string') shotState.bgPreset = saved.bgPreset;
+    if (typeof saved.anglePreset === 'string') shotState.anglePreset = saved.anglePreset;
+    for (const field of shotFields) {
+      const key = field.dataset.shot;
+      if (!Object.hasOwn(shotDefaults, key) || !Object.hasOwn(saved, key)) continue;
+      const val = parsedValue(field, saved[key]);
+      if (val !== undefined) shotState[key] = val;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+function saveShotPrefs() {
+  clearTimeout(shotSaveTimer);
+  shotSaveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(shotStorageKey, JSON.stringify(shotState));
+    } catch {
+      // Ignore storage errors
+    }
+  }, 180);
+}
+function resetShot() {
+  Object.assign(shotState, shotDefaults);
+  shotDirtySource = true;
+  shotZoom = null;
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+  shotStatus('Настройки 3D сброшены.');
+}
+async function loadShotFile(file) {
+  try {
+    const url = URL.createObjectURL(file);
+    const loaded = await loadImage(url, file.name || 'Скриншот', true);
+    if (shotSourceURL) URL.revokeObjectURL(shotSourceURL);
+    shotSourceURL = url;
+    shotSourceImage = loaded.image;
+    shotSourceLabel = file.name || 'Скриншот';
+    sampleAutoColors(loaded.image);
+    shotDirtySource = true;
+    queueShotDraw();
+    shotStatus('Скриншот загружен.');
+  } catch {
+    shotStatus('Не удалось открыть изображение.', true);
+  }
+}
+function loadTweetIntoShot() {
+  const tweetLayout = makeLayout(ctx, { ...state, format: 'auto', margin: 0, background: 'transparent', shadow: 0 }, assets.photos);
+  const scaleFactor = Math.min(3, Math.max(2, 1600 / Math.max(1, tweetLayout.width)));
+  const tc = document.createElement('canvas');
+  tc.width = Math.round(tweetLayout.width * scaleFactor);
+  tc.height = Math.round(tweetLayout.height * scaleFactor);
+  draw(tc.getContext('2d'), { ...state, format: 'auto', margin: 0, background: 'transparent', shadow: 0 }, tweetLayout, assets, scaleFactor);
+  if (shotSourceURL) { URL.revokeObjectURL(shotSourceURL); shotSourceURL = null; }
+  shotSourceImage = tc;
+  shotSourceLabel = 'Карточка твита';
+  shotState.frameStyle = 'none';
+  shotState.radius = Math.min(48, Math.round(state.radius * (state.cardScale / 100)));
+  sampleAutoColors(tc);
+  shotDirtySource = true;
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+  shotStatus('Карточка твита перенесена в 3D.');
+}
+async function exportShotPNG(copy) {
+  if (!shotGLReady) return shotStatus('WebGL недоступен для экспорта.', true);
+  const button = $(copy ? 'copy' : 'download');
+  button.disabled = true;
+  try {
+    const [logicalW, logicalH] = shotCanvasDimensions();
+    const outW = logicalW * shotState.scale;
+    const outH = logicalH * shotState.scale;
+    if (outW > 8192 || outH > 8192 || outW * outH > 32_000_000) {
+      throw new Error('Уменьшите масштаб экспорта или размер холста.');
+    }
+    const out = document.createElement('canvas');
+    renderShotTo(out, outW, outH);
+    const makeBlob = () => new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error('Не удалось создать PNG.'))), 'image/png'));
+    if (copy) {
+      if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') throw new Error('Буфер недоступен. Используйте «Скачать PNG».');
+      const blob = makeBlob();
+      await Promise.all([navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]), blob]);
+      shotStatus('3D PNG скопирован.');
+    } else {
+      const blob = await makeBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = 'screenstab-3d.png';
+      a.href = url;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      shotStatus('3D PNG готов.');
+    }
+  } catch (err) {
+    shotStatus(copy && err.name === 'NotAllowedError' ? 'Буфер заблокирован браузером. Скачайте PNG.' : err.message || 'Ошибка экспорта.', true);
+  } finally {
+    button.disabled = false;
+  }
+}
+function setMode(mode) {
+  activeMode = mode === 'shot' ? 'shot' : 'tweet';
+  $('mode-tweet').setAttribute('aria-selected', activeMode === 'tweet');
+  $('mode-tweet').tabIndex = activeMode === 'tweet' ? 0 : -1;
+  $('mode-shot').setAttribute('aria-selected', activeMode === 'shot');
+  $('mode-shot').tabIndex = activeMode === 'shot' ? 0 : -1;
+  $('tweet-workspace').hidden = activeMode !== 'tweet';
+  $('shot-workspace').hidden = activeMode !== 'shot';
+  try { localStorage.setItem(modeKey, activeMode); } catch {}
+  if (activeMode === 'shot') queueShotDraw();
+  else queueDraw();
+}
+
+// Mode switcher events
+$('mode-tweet').addEventListener('click', () => setMode('tweet'));
+$('mode-shot').addEventListener('click', () => setMode('shot'));
+for (const btn of [$('mode-tweet'), $('mode-shot')]) {
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = btn.id === 'mode-tweet' ? 'shot' : 'tweet';
+      setMode(next);
+      $('mode-' + next).focus();
+    }
+  });
+}
+
+// Bind 3D editor controls
+for (const field of shotFields) {
+  const key = field.dataset.shot;
+  field.addEventListener('input', () => {
+    const raw = field.type === 'checkbox' ? field.checked : field.value;
+    let val;
+    if (field.type === 'color') val = /^#[0-9a-f]{6}$/i.test(raw) ? raw : undefined;
+    else if (field.type === 'number' || field.type === 'range' || typeof shotDefaults[key] === 'number') {
+      const n = Number(raw);
+      if (raw !== '' && Number.isFinite(n)) {
+        val = clamp(field.step === '1' ? Math.round(n) : n, field.min === '' ? -Infinity : Number(field.min), field.max === '' ? Infinity : Number(field.max));
+      }
+    } else if (typeof raw === 'string') {
+      val = field.maxLength > 0 ? raw.slice(0, field.maxLength) : raw;
+    }
+    if (val === undefined) return;
+    shotState[key] = val;
+    if (['rotX', 'rotY', 'rotZ', 'persp', 'zoom', 'panX', 'panY'].includes(key)) shotState.anglePreset = '';
+    if (['bgA', 'bgB', 'bgAngle'].includes(key)) shotState.bgPreset = '';
+    if (['frameStyle', 'radius'].includes(key)) shotDirtySource = true;
+    syncShotFields();
+    saveShotPrefs();
+    queueShotDraw();
+  });
+}
+for (const btn of all('[data-shot-format]')) {
+  btn.addEventListener('click', () => {
+    shotState.format = btn.dataset.shotFormat;
+    syncShotFields();
+    saveShotPrefs();
+    queueShotDraw();
+  });
+}
+for (const btn of all('[data-angle]')) {
+  btn.addEventListener('click', () => {
+    const p = shotAnglePresets[btn.dataset.angle];
+    if (!p) return;
+    const { rz, ...rest } = p;
+    Object.assign(shotState, rest, { anglePreset: btn.dataset.angle });
+    syncShotFields();
+    saveShotPrefs();
+    queueShotDraw();
+  });
+}
+$('shot-random').addEventListener('click', () => {
+  const rand = (min, max) => Math.round(min + Math.random() * (max - min));
+  shotState.rotX = rand(-18, 36);
+  shotState.rotY = rand(-34, 34);
+  shotState.rotZ = rand(-14, 14);
+  shotState.persp = Number((1.05 + Math.random() * 0.7).toFixed(2));
+  shotState.zoom = rand(84, 118);
+  shotState.panX = rand(-5, 5);
+  shotState.panY = rand(-4, 4);
+  shotState.dof = rand(18, 52);
+  shotState.focusPos = rand(32, 68);
+  shotState.focusAngle = rand(-25, 25);
+  shotState.anglePreset = '';
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+});
+$('shot-from-tweet').addEventListener('click', loadTweetIntoShot);
+$('shot-demo').addEventListener('click', () => {
+  if (shotSourceURL) { URL.revokeObjectURL(shotSourceURL); shotSourceURL = null; }
+  shotSourceImage = null;
+  shotSourceLabel = 'Демо';
+  shotState.frameStyle = 'macos-dark';
+  shotState.radius = 16;
+  sampleAutoColors(buildDemoScreenshot());
+  shotDirtySource = true;
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+});
+$('shot-file').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) void loadShotFile(f);
+});
+$('shot-bg-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const url = URL.createObjectURL(f);
+    const loaded = await loadImage(url, f.name || 'Фон', true);
+    if (shotBgURL) URL.revokeObjectURL(shotBgURL);
+    shotBgURL = url;
+    shotBgImage = loaded.image;
+    shotState.bgMode = 'image';
+    shotDirtyBgTex = true;
+    syncShotFields();
+    saveShotPrefs();
+    queueShotDraw();
+  } catch {
+    shotStatus('Не удалось загрузить фон.', true);
+  }
+});
+$('shot-remove-bg').addEventListener('click', () => {
+  if (shotBgURL) { URL.revokeObjectURL(shotBgURL); shotBgURL = null; }
+  shotBgImage = null;
+  shotState.bgMode = 'gradient';
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+});
+$('shot-zoom-fit').addEventListener('click', () => { shotZoom = null; queueShotDraw(); });
+for (const [id, factor] of [['shot-zoom-in', 1.25], ['shot-zoom-out', 0.8]]) {
+  $(id).addEventListener('click', () => {
+    shotZoom = clamp((shotZoom ?? (parseInt($('shot-zoom-label').value, 10) / 100)) * factor, 0.12, 2);
+    queueShotDraw();
+  });
+}
+// Direct drag on canvas: tilt (or Shift+drag to pan, wheel to zoom, dblclick to reset angle)
+let drag = null;
+shotPreview.addEventListener('pointerdown', (e) => {
+  drag = { x: e.clientX, y: e.clientY, rotX: shotState.rotX, rotY: shotState.rotY, panX: shotState.panX, panY: shotState.panY, shift: e.shiftKey };
+  shotPreview.setPointerCapture(e.pointerId);
+  shotPreview.classList.add('grabbing');
+});
+shotPreview.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (drag.shift || e.shiftKey) {
+    const rect = shotPreview.getBoundingClientRect();
+    shotState.panX = Math.round(clamp(drag.panX + (dx / Math.max(1, rect.width)) * 100, -50, 50));
+    shotState.panY = Math.round(clamp(drag.panY + (dy / Math.max(1, rect.height)) * 100, -50, 50));
+  } else {
+    shotState.rotY = Math.round(clamp(drag.rotY + dx * 0.25, -65, 65));
+    shotState.rotX = Math.round(clamp(drag.rotX + dy * 0.22, -65, 65));
+  }
+  shotState.anglePreset = '';
+  syncShotFields();
+  queueShotDraw();
+});
+const endDrag = () => {
+  if (!drag) return;
+  drag = null;
+  shotPreview.classList.remove('grabbing');
+  saveShotPrefs();
+};
+shotPreview.addEventListener('pointerup', endDrag);
+shotPreview.addEventListener('pointercancel', endDrag);
+shotPreview.addEventListener('dblclick', () => {
+  Object.assign(shotState, shotAnglePresets.hero, { anglePreset: 'hero' });
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+});
+shotPreview.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  shotState.zoom = Math.round(clamp(shotState.zoom - e.deltaY * 0.08, 35, 220));
+  shotState.anglePreset = '';
+  syncShotFields();
+  saveShotPrefs();
+  queueShotDraw();
+}, { passive: false });
+for (const zone of [$('shot-viewport'), $('shot-dropzone')]) {
+  const active = (val) => {
+    zone.classList.toggle('dragging', val);
+    if (zone.id === 'shot-viewport') $('shot-artboard').dataset.drop = String(val);
+  };
+  zone.addEventListener('dragover', (e) => {
+    if (!Array.from(e.dataTransfer?.types ?? []).includes('Files')) return;
+    e.preventDefault();
+    active(true);
+  });
+  zone.addEventListener('dragleave', (e) => {
+    if (!e.relatedTarget || !zone.contains(e.relatedTarget)) active(false);
+  });
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    active(false);
+    const f = Array.from(e.dataTransfer.files).find((item) => !item.type || item.type.startsWith('image/'));
+    if (f) void loadShotFile(f);
+  });
+}
+
+readShotPrefs();
+sampleAutoColors(buildDemoScreenshot());
+syncShotFields();
+new ResizeObserver(queueShotDraw).observe($('shot-viewport'));
+try {
+  const savedMode = localStorage.getItem(modeKey);
+  if (savedMode === 'shot') setMode('shot');
+} catch {}
 </script>
 </body>
 </html>
