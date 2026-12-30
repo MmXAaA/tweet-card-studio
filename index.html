@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Редактор карточек постов X с настройкой композиции и экспортом PNG.">
+  <title>Tweet Card Studio</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --base: #11121a;
+  --panel: #181a24;
+  --control: #12141e;
+  --line: #303344;
+  --quiet-line: #282b3a;
+  --text: #f2f2fa;
+  --muted: #aeb0c5;
+  --subtle: #8588a2;
+  --purple: #b4a6ff;
+  --strong: #a996ff;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  background: var(--base);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .42; cursor: default; }
+:focus-visible { outline: 2px solid var(--strong); outline-offset: 3px; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.symbols { position: absolute; pointer-events: none; }
+.topbar { height: 70px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--quiet-line); background: #141620; }
+.product, .top-actions { display: flex; align-items: center; gap: 11px; }
+.product-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #171125; background: linear-gradient(145deg,#c8bbff,#a18aff); }
+.product-mark svg { width: 24px; height: 24px; }
+h1, h2 { margin: 0; }
+h1 { font-size: 1.08rem; font-weight: 650; letter-spacing: -.025em; }
+h2 { font-size: .95rem; font-weight: 650; letter-spacing: -.01em; }
+.button { min-height: 38px; border: 1px solid transparent; border-radius: 8px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; font-size: .875rem; font-weight: 620; background: transparent; }
+.button:hover:not(:disabled) { filter: brightness(1.13); }
+.primary { background: var(--strong); color: #171127; }
+.secondary { background: #222535; border-color: #373b50; }
+.quiet { color: var(--muted); }
+.quiet:hover:not(:disabled), .icon-button:hover:not(:disabled) { color: var(--text); background: #25283a; }
+.accent { color: #dfd7ff; background: #332951; border-color: #4c3d75; }
+.icon-only { width: 38px; padding: 0; }
+.workspace { height: calc(100dvh - 70px); min-height: 440px; display: grid; grid-template-columns: minmax(0,1fr) minmax(350px,410px); }
+.workbench { min-width: 0; min-height: 0; display: grid; grid-template-rows: 56px minmax(0,1fr) 57px; }
+.workbench-head, .workbench-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; }
+.workbench-head, .workbench-foot { background: #171924; }
+.workbench-head { border-bottom: 1px solid var(--quiet-line); }
+.workbench-foot { border-top: 1px solid var(--quiet-line); }
+.dimensions { font: .78rem Consolas, ui-monospace, monospace; color: var(--muted); white-space: nowrap; }
+.viewport { overflow: auto; background: radial-gradient(circle at 1px 1px,#33364b 1px,transparent 1.15px) 0 0/18px 18px, radial-gradient(ellipse at center,#202238,#141621 76%); scrollbar-color: #44485d transparent; }
+.artboard { box-sizing: content-box; min-width: calc(100% - 64px); min-height: calc(100% - 64px); width: max-content; display: grid; place-items: center; padding: 32px; }
+canvas { display: block; max-width: none; background: repeating-conic-gradient(#34374a 0% 25%,#2a2d3f 0% 50%) 0 0/16px 16px; box-shadow: 0 14px 40px #05061080; }
+.zoom-controls { display: flex; align-items: center; flex: none; gap: 5px; }
+.zoom-controls output { min-width: 44px; text-align: center; font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.icon-button { border: 1px solid transparent; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 6px; padding: 0; background: transparent; color: var(--muted); }
+.icon-button.fit { margin-left: 3px; border-color: var(--line); }
+#status { color: var(--muted); font-size: .8rem; text-align: center; overflow-wrap: anywhere; }
+#status[data-tone="error"], #import-note[data-tone="error"] { color: #ffafbc; }
+.quality { display: flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--muted); font-size: .88rem; }
+.quality select { height: 33px; width: 66px; }
+.editor { min-width: 0; min-height: 0; display: grid; grid-template-rows: 56px minmax(0,1fr); background: var(--panel); border-left: 1px solid var(--line); }
+.tabs { display: grid; grid-template-columns: repeat(3,1fr); border-bottom: 1px solid var(--line); padding: 0 13px; gap: 4px; background: #191b27; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; background: transparent; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); font-size: .875rem; font-weight: 650; padding: 0 4px; }
+.tabs button:hover, .tabs button[aria-selected="true"] { color: var(--purple); }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--strong); box-shadow: inset 0 -9px 16px -14px #b9a6ff; }
+.tabs button:focus-visible { outline-offset: -4px; }
+.tag { min-width: 20px; padding: 1px 4px; border-radius: 5px; background: #332b4b; font-size: .75rem; text-align: center; }
+.panel { overflow: auto; scrollbar-color: #44485d transparent; }
+.panel section, .panel details { padding: 19px 20px; border-bottom: 1px solid var(--quiet-line); }
+.panel h2 { margin-bottom: 12px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.section-head h2 { margin: 0; }
+.text-button { border: 0; padding: 2px 0; background: transparent; color: var(--purple); font-size: .875rem; }
+.text-button:hover { text-decoration: underline; }
+.import-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: stretch; }
+.url-field { display: flex; align-items: center; gap: 7px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--control); padding-left: 9px; color: var(--subtle); }
+.url-field:focus-within { border-color: var(--strong); }
+.url-field input { border: 0; box-shadow: none; min-width: 0; padding-left: 0; }
+.url-field input:focus-visible { outline: none; }
+.hint { margin: 8px 0 0; line-height: 1.45; color: var(--muted); font-size: .81rem; }
+.field-grid { display: grid; gap: 10px; }
+.two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.field { margin-top: 11px; display: grid; align-content: start; gap: 6px; color: var(--muted); font-size: .875rem; }
+.panel h2 + .field, .section-head + .field-grid .field, .section-head + .range-field { margin-top: 0; }
+.field input:disabled, .field select:disabled { opacity: .5; cursor: default; }
+.size-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.size-actions label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .875rem; }
+.size-actions input { margin: 0; width: 15px; height: 15px; }
+.size-actions .button { min-height: 32px; padding: 0 11px; font-size: .83rem; }
+:where(input:not([type="checkbox"]):not([type="range"]):not([type="file"]), textarea, select) {
+  min-width: 0; width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--control); font-size: .875rem;
+}
+.url-field input:not([type="file"]) { border: 0; padding-left: 0; }
+input::placeholder, textarea::placeholder { color: var(--subtle); opacity: 1; }
+textarea { resize: vertical; min-height: 75px; line-height: 1.45; }
+select { appearance: none; padding-right: 24px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23aeb0c5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 7px center; background-size: 14px; }
+.quality select { width: 62px; min-height: 0; padding: 3px 23px 3px 8px; }
+input[type="checkbox"], input[type="range"] { accent-color: var(--strong); }
+input[type="color"] { cursor: pointer; padding: 4px 6px !important; }
+.avatar-actions, .photo-actions { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
+.file-button, .dropzone { position: relative; cursor: pointer; }
+.file-button input, .dropzone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-button:focus-within, .dropzone:focus-within { outline: 2px solid var(--strong); outline-offset: 3px; }
+.panel details { padding-top: 0; padding-bottom: 0; }
+details summary { min-height: 51px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 620; font-size: .9rem; list-style: none; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin: -4px 4px 0 0; }
+details[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.panel details[open] { padding-bottom: 16px; }
+details > :nth-child(2), details > :nth-child(2) .field { margin-top: 0; }
+.segment { display: flex; gap: 3px; padding: 3px; background: var(--control); border: 1px solid var(--line); border-radius: 8px; }
+.segment button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid transparent; border-radius: 5px; padding: 6px 3px; min-height: 32px; background: transparent; color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.segment button[aria-pressed="true"] { border-color: #4b436f; color: #e6dcff; background: #312949; }
+.segment button:hover { color: #e6dcff; }
+.segment button span { width: 11px; height: 11px; border-radius: 4px; border: 1px solid #777891; }
+.theme-light { background: #fff; }.theme-dark { background: #0a0a0a; }.theme-dim { background: #203343; }
+.check-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 10px; margin-top: 12px; }
+.check-grid.single { grid-template-columns: minmax(0,1fr); }
+.check-grid label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .875rem; }
+.check-grid input { margin: 0; width: 15px; height: 15px; }
+.dropzone { display: grid; justify-items: center; gap: 8px; padding: 19px 13px; text-align: center; border: 1px dashed #57537d; border-radius: 10px; color: var(--purple); background: #201d31; }
+.dropzone:hover, .dropzone.dragging { background: #2b2442; border-color: var(--strong); }
+.dropzone svg { width: 25px; height: 25px; }
+.dropzone strong { font-size: .94rem; }
+.dropzone span { color: var(--muted); font-size: .83rem; }
+.media-list { display: grid; gap: 6px; margin-top: 10px; }
+.media-list:empty { display: none; }
+.media-item { display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%; text-align: left; background: var(--control); border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px 5px 5px; font-size: .875rem; }
+.media-item[aria-pressed="true"] { border-color: #8a78d2; background: #2b2442; }
+.media-item img { width: 42px; height: 32px; border-radius: 4px; object-fit: cover; background: #232637; }
+.media-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.range-field { margin-top: 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 8px; row-gap: 3px; align-items: baseline; color: var(--muted); font-size: .875rem; }
+.range-field output { font-variant-numeric: tabular-nums; color: var(--purple); }
+.range-field input { grid-column: 1 / -1; width: 100%; margin: 2px 0 0; }
+.photo-actions #remove-photo { margin-left: auto; }
+#artboard[data-drop="true"] { outline: 2px dashed var(--strong); outline-offset: -5px; }
+@media (max-width: 790px) {
+  .topbar { padding: 0 14px; }
+  .workspace { height: auto; min-height: 0; grid-template-columns: minmax(0,1fr); }
+  .workbench { height: clamp(340px,57dvh,590px); grid-template-rows: 45px minmax(0,1fr) 51px; }
+  .workbench-head,.workbench-foot { padding: 0 12px; }
+  .editor { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 485px) {
+  .topbar { height: 60px; padding: 0 10px; }
+  .product, .top-actions { gap: 5px; }
+  .product-mark { width: 30px; height: 30px; border-radius: 8px; }
+  .product-mark svg { width: 20px; height: 20px; }
+  h1 { font-size: .9rem; }
+  .top-actions .button { min-height: 34px; padding: 0 8px; font-size: .81rem; }
+  .top-actions .icon-only, #copy { width: 33px; padding: 0; }
+  #copy span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #status { font-size: .72rem; }
+  .quality { font-size: .8rem; gap: 3px; }
+}
+</style>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8m-8 4h5m1 5 3 2v-2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14m-4 0h8"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 10h16m-6 0v9"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><path d="m4 17 5-4 3 2 4-5 4 4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-1-3 2-2a3 3 0 0 1 4 4l-2 2m-6 6-2 2a3 3 0 0 1-4-4l2-2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 4v6h6M5.5 10a7 7 0 1 1 .5 7"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13m-7 3v6m4-6v6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="product"><span class="product-mark"><svg><use href="#i-brand"/></svg></span><h1>Tweet Card Studio</h1></div>
+    <div class="top-actions">
+      <button id="reset" class="button quiet icon-only" title="Сбросить оформление" aria-label="Сбросить оформление"><svg><use href="#i-reset"/></svg></button>
+      <button id="copy" class="button secondary"><svg><use href="#i-copy"/></svg><span>Копировать</span></button>
+      <button id="download" class="button primary"><svg><use href="#i-download"/></svg><span>Скачать PNG</span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="workbench" aria-labelledby="preview-heading">
+      <div class="workbench-head"><h2 id="preview-heading">Предпросмотр</h2><span id="preview-size" class="dimensions"></span></div>
+      <div class="viewport" id="viewport">
+        <div class="artboard" id="artboard"><canvas id="preview" aria-label="Предпросмотр карточки поста"></canvas></div>
+      </div>
+      <div class="workbench-foot">
+        <div class="zoom-controls" aria-label="Масштаб предпросмотра">
+          <button id="zoom-out" class="icon-button" title="Уменьшить" aria-label="Уменьшить"><svg><use href="#i-minus"/></svg></button>
+          <output id="zoom-label">100%</output>
+          <button id="zoom-in" class="icon-button" title="Увеличить" aria-label="Увеличить"><svg><use href="#i-plus"/></svg></button>
+          <button id="zoom-fit" class="icon-button fit" title="Уместить в окне" aria-label="Уместить в окне"><svg><use href="#i-fit"/></svg></button>
+        </div>
+        <span id="status" role="status" aria-live="polite"></span>
+        <label class="quality">Экспорт <select id="scale" data-key="scale" aria-label="Масштаб экспорта"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label>
+      </div>
+    </section>
+    <aside class="editor" aria-label="Редактор карточки">
+      <div class="tabs" role="tablist" aria-label="Настройки">
+        <button id="tab-content" role="tab" aria-selected="true" aria-controls="content-panel"><svg><use href="#i-text"/></svg>Пост</button>
+        <button id="tab-design" role="tab" aria-selected="false" aria-controls="design-panel" tabindex="-1"><svg><use href="#i-card"/></svg>Карточка</button>
+        <button id="tab-media" role="tab" aria-selected="false" aria-controls="media-panel" tabindex="-1"><svg><use href="#i-photo"/></svg>Фото <span id="photo-count" class="tag" hidden></span></button>
+      </div>
+      <div class="panel" id="content-panel" role="tabpanel" aria-labelledby="tab-content">
+        <section>
+          <h2>Импорт из X</h2>
+          <form id="import-form" class="import-row">
+            <label class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="tweet-url" type="text" inputmode="url" placeholder="x.com/…/status/…" aria-label="Ссылка на пост X или Twitter" spellcheck="false" autocomplete="off"></label>
+            <button id="import" class="button accent" type="submit">Импорт</button>
+          </form>
+          <p id="import-note" class="hint" role="status">Публичные посты X и Twitter. Поля можно заполнить вручную.</p>
+        </section>
+        <section>
+          <div class="section-head"><h2>Содержание</h2><button id="clear" class="text-button">Очистить</button></div>
+          <div class="field-grid two">
+            <label class="field">Имя<input data-key="name" maxlength="100" placeholder="Имя автора"></label>
+            <label class="field">Ник<input data-key="handle" maxlength="100" placeholder="@username" spellcheck="false"></label>
+          </div>
+          <label class="field">Текст поста<textarea data-key="body" rows="5" maxlength="16000" placeholder="Вставьте текст поста"></textarea></label>
+          <label class="field">Дата и время<input data-key="date" maxlength="160" placeholder="Например, 18:30 · 28 нояб. 2026"></label>
+          <div class="check-grid single"><label><input type="checkbox" data-key="verified"> Подтверждённый аккаунт</label></div>
+          <div class="avatar-actions">
+            <label class="button secondary file-button"><svg><use href="#i-plus"/></svg>Загрузить аватар<input id="avatar-file" type="file" accept="image/*"></label>
+            <button id="remove-avatar" class="button quiet icon-only" disabled type="button" title="Удалить аватар" aria-label="Удалить аватар"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </section>
+        <details>
+          <summary>Реакции и просмотры</summary>
+          <div class="field-grid two">
+            <label class="field">Ответы<input data-key="replies" maxlength="24" placeholder="0"></label>
+            <label class="field">Репосты<input data-key="reposts" maxlength="24" placeholder="0"></label>
+            <label class="field">Лайки<input data-key="likes" maxlength="24" placeholder="0"></label>
+            <label class="field">Просмотры<input data-key="views" maxlength="24" placeholder="0"></label>
+          </div>
+        </details>
+        <details>
+          <summary>Цитата или пост, на который ответили</summary>
+          <label class="field">Автор цитаты<input data-key="quoteAuthor" maxlength="160"></label>
+          <label class="field">Текст цитаты<textarea data-key="quoteText" maxlength="6000" rows="3"></textarea></label>
+        </details>
+      </div>
+      <div class="panel" id="design-panel" role="tabpanel" aria-labelledby="tab-design" hidden>
+        <section>
+          <h2>Тема</h2>
+          <div class="segment" id="themes" aria-label="Тема карточки">
+            <button data-theme="light" aria-pressed="true"><span class="theme-light"></span>Светлая</button>
+            <button data-theme="dark" aria-pressed="false"><span class="theme-dark"></span>Чёрная</button>
+            <button data-theme="dim" aria-pressed="false"><span class="theme-dim"></span>Синяя</button>
+          </div>
+          <div class="field-grid two palette">
+            <label class="field">Карточка<input type="color" data-key="surface"></label>
+            <label class="field">Текст<input type="color" data-key="ink"></label>
+            <label class="field">Подписи<input type="color" data-key="muted"></label>
+            <label class="field">Ссылки<input type="color" data-key="linkColor"></label>
+          </div>
+          <div class="check-grid">
+            <label><input type="checkbox" data-key="highlightLinks"> Синие ссылки</label>
+            <label><input type="checkbox" data-key="highlightTags"> @упоминания и #теги</label>
+          </div>
+        </section>
+        <section>
+          <h2>Холст</h2>
+          <div class="segment formats" aria-label="Формат холста">
+            <button data-format="auto" aria-pressed="true">Авто</button><button data-format="square" aria-pressed="false">1:1</button><button data-format="wide" aria-pressed="false">16:9</button><button data-format="portrait" aria-pressed="false">4:5</button><button data-format="custom" aria-pressed="false">Свой</button>
+          </div>
+          <div class="field-grid two" id="custom-frame" hidden>
+            <label class="field">Ширина холста<input type="number" data-key="frameWidth" min="320" max="2400" step="1"></label>
+            <label class="field">Высота холста<input type="number" data-key="frameHeight" min="320" max="2800" step="1"></label>
+          </div>
+          <label class="field">Внешние поля (фон), px<input type="number" data-key="margin" min="0" max="220" step="1"></label>
+          <label class="field">Фон<select data-key="background"><option value="gradient">Градиент</option><option value="solid">Сплошной цвет</option><option value="transparent">Прозрачный</option><option value="image">Изображение</option></select></label>
+          <div class="field-grid two palette" id="background-colors">
+            <label class="field">Первый цвет<input type="color" data-key="bgA"></label>
+            <label class="field" id="second-color">Второй цвет<input type="color" data-key="bgB"></label>
+          </div>
+          <div class="avatar-actions" id="background-upload" hidden>
+            <label class="button secondary file-button"><svg><use href="#i-plus"/></svg>Загрузить фон<input id="background-file" type="file" accept="image/*"></label>
+            <button id="remove-background" class="button quiet icon-only" type="button" title="Удалить фон" aria-label="Удалить фон"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </section>
+        <section>
+          <div class="section-head"><h2>Размер карточки</h2><span id="card-size" class="dimensions"></span></div>
+          <label class="range-field">Общий масштаб <output id="card-scale-label"></output><input type="range" data-key="cardScale" min="50" max="300" step="1"></label>
+          <div class="field-grid two">
+            <label class="field">Ширина, px<input type="number" data-key="width" min="240" max="2200" step="1"></label>
+            <label class="field">Высота, px<input type="number" data-key="cardHeight" min="0" max="2800" step="1"></label>
+          </div>
+          <p class="hint">Высота 0 — автоматически по содержимому.</p>
+          <div class="size-actions" id="card-fit-row" hidden>
+            <label><input type="checkbox" data-key="fillCard"> На весь холст</label>
+            <button id="fit-card" class="button secondary" type="button">Вписать</button>
+          </div>
+          <label class="field" id="card-align-field" hidden>Положение содержимого по вертикали<select data-key="cardAlign"><option value="center">По центру</option><option value="top">Сверху</option></select></label>
+        </section>
+        <details open>
+          <summary>Геометрия карточки</summary>
+          <div class="field-grid two">
+            <label class="field">Внутренние поля<input type="number" data-key="padding" min="8" max="120" step="1"></label>
+            <label class="field">Скругление<input type="number" data-key="radius" min="0" max="100" step="1"></label>
+            <label class="field">Расстояние между блоками<input type="number" data-key="gap" min="4" max="64" step="1"></label>
+            <label class="field">Аватар, px<input type="number" data-key="avatarSize" min="20" max="128" step="1"></label>
+          </div>
+          <label class="field">Тень<select data-key="shadow"><option value="0">Без тени</option><option value="1">Мягкая</option><option value="2">Глубокая</option></select></label>
+          <div class="check-grid">
+            <label><input type="checkbox" data-key="border"> Обводка</label>
+            <label><input type="checkbox" data-key="clearCard"> Прозрачная карточка</label>
+          </div>
+        </details>
+        <details>
+          <summary>Шрифты и отступы текста</summary>
+          <label class="field">Шрифт<select data-key="font"><option value="system-ui">Системный</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="monospace">Моноширинный</option></select></label>
+          <div class="field-grid two">
+            <label class="field">Текст, px<input type="number" data-key="fontSize" min="12" max="68" step="1"></label>
+            <label class="field">Имя, px<input type="number" data-key="nameSize" min="12" max="48" step="1"></label>
+            <label class="field">Подписи, px<input type="number" data-key="metaSize" min="10" max="36" step="1"></label>
+            <label class="field">Межстрочный<input type="number" data-key="leading" min="1.05" max="2" step=".05"></label>
+          </div>
+        </details>
+        <details>
+          <summary>Видимость элементов</summary>
+          <div class="check-grid">
+            <label><input type="checkbox" data-key="showAuthor"> Автор</label>
+            <label><input type="checkbox" data-key="showAvatar"> Аватар</label>
+            <label><input type="checkbox" data-key="showHandle"> Ник</label>
+            <label><input type="checkbox" data-key="showBadge"> Галочка</label>
+            <label><input type="checkbox" data-key="showBody"> Текст</label>
+            <label><input type="checkbox" data-key="showMedia"> Фото</label>
+            <label><input type="checkbox" data-key="showQuote"> Цитата</label>
+            <label><input type="checkbox" data-key="showDate"> Дата</label>
+            <label><input type="checkbox" data-key="showStats"> Реакции</label>
+            <label><input type="checkbox" data-key="showLogo"> Знак X</label>
+          </div>
+          <label class="field">Водяной знак<input data-key="watermark" maxlength="100" placeholder="Например, @leniniw"></label>
+        </details>
+      </div>
+      <div class="panel" id="media-panel" role="tabpanel" aria-labelledby="tab-media" hidden>
+        <section>
+          <h2>Фото поста</h2>
+          <label class="dropzone" id="dropzone"><svg><use href="#i-photo"/></svg><strong>Добавить фото</strong><span>Выберите файлы, перетащите или вставьте из буфера</span><input id="photo-file" type="file" accept="image/*" multiple></label>
+          <div id="media-list" class="media-list" aria-label="Фотографии поста"></div>
+        </section>
+        <section id="media-options" hidden>
+          <div class="section-head"><h2>Размер и кадрирование</h2><span id="photo-size" class="dimensions"></span></div>
+          <div class="field-grid two">
+            <label class="field">Ширина, px<input type="number" data-media="width" min="0" max="2200" step="1"></label>
+            <label class="field">Высота, px<input type="number" data-media="height" min="0" max="2800" step="1"></label>
+          </div>
+          <p class="hint">0 — автоматический размер. Ширина ограничена полями карточки.</p>
+          <label class="range-field">Ширина относительно карточки <output id="photo-width-label"></output><input id="photo-width" type="range" min="1" max="100" step="1"></label>
+          <div class="field-grid two">
+            <label class="field">Вписывание<select data-media="fit"><option value="cover">Заполнить</option><option value="contain">Вписать целиком</option><option value="stretch">Растянуть</option></select></label>
+            <label class="field">Положение<select data-media="align"><option value="left">Слева</option><option value="center">По центру</option><option value="right">Справа</option></select></label>
+          </div>
+          <label class="range-field">Масштаб фото <output data-value="zoom"></output><input type="range" data-media="zoom" min="1" max="3" step=".01"></label>
+          <label class="range-field">Смещение по горизонтали <output data-value="x"></output><input type="range" data-media="x" min="0" max="100" step="1"></label>
+          <label class="range-field">Смещение по вертикали <output data-value="y"></output><input type="range" data-media="y" min="0" max="100" step="1"></label>
+          <label class="field">Скругление, px<input type="number" data-media="radius" min="0" max="100" step="1"></label>
+          <div class="photo-actions">
+            <button id="move-up" class="button secondary icon-only" title="Переместить выше" aria-label="Переместить выше"><svg><use href="#i-up"/></svg></button>
+            <button id="move-down" class="button secondary icon-only" title="Переместить ниже" aria-label="Переместить ниже"><svg><use href="#i-down"/></svg></button>
+            <button id="remove-photo" class="button quiet"><svg><use href="#i-trash"/></svg>Удалить фото</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <script>
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+const frameSizes = {
+  square: [1080, 1080],
+  wide: [1600, 900],
+  portrait: [1080, 1350],
+};
+const reactionPaths = [
+  ['replies', new Path2D('M20 11a7 7 0 0 1-7 7H9l-5 3v-5a7 7 0 0 1 5-12h4a7 7 0 0 1 7 7Z')],
+  ['reposts', new Path2D('m2 8 4-4 4 4m-4-4v11a3 3 0 0 0 3 3h3m10-2-4 4-4-4m4 4V9a3 3 0 0 0-3-3h-3')],
+  ['likes', new Path2D('M12 20 4 12a4.5 4.5 0 0 1 6.4-6.3L12 7.2l1.6-1.5A4.5 4.5 0 0 1 20 12Z')],
+  ['views', new Path2D('M5 18v-5m5 5V6m5 12V9m5 9V4')],
+];
+const xLogo = new Path2D('M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-7.2L5.8 22H2.6l7.3-8.4L2.2 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.8 3.9H6L17.8 20Z');
+const graphemeSegmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+function characters(text) {
+  return graphemeSegmenter ? Array.from(graphemeSegmenter.segment(text), (part) => part.segment) : Array.from(text);
+}
+function font(state, size, weight = 400) {
+  const fallback = state.font === 'Georgia' ? 'serif' : 'sans-serif';
+  return weight + ' ' + size + 'px ' + state.font + ', ' + fallback;
+}
+function singleLine(ctx, text, width) {
+  if (width <= 0 || !text) return '';
+  if (ctx.measureText(text).width <= width) return text;
+  const units = characters(text);
+  while (units.length && ctx.measureText(units.join('') + '…').width > width) units.pop();
+  return units.length ? units.join('') + '…' : '';
+}
+const linkTldPattern = '(?:com|org|net|edu|gov|mil|int|info|biz|name|pro|app|dev|ai|io|co|me|tv|gg|fm|am|cc|ly|to|sh|vc|xyz|site|online|store|shop|tech|cloud|blog|news|media|live|life|world|space|club|fun|top|vip|win|link|click|page|press|wiki|games|game|play|stream|video|music|photo|design|studio|agency|group|team|work|zone|city|social|chat|forum|network|systems|digital|email|money|finance|crypto|exchange|trade|market|bet|casino|sport|sports|esports|events|guide|help|support|docs|uk|de|fr|es|it|nl|be|ch|at|se|no|fi|dk|pl|cz|sk|hu|ro|bg|hr|si|rs|ua|ru|by|kz|uz|ge|az|lt|lv|ee|jp|kr|cn|tw|hk|sg|in|au|nz|ca|br|mx|ar|cl|za|il|tr|ir|ae|sa|eu|asia|us|su|gl|gd|so|la|im|ws|id|my|ph|th|vn|pt|gr|ie|is|li|lu|mc|md|mk|mn|nu|pe|pk|qa|re|sc|st|sx|tj|tk|tl|tn|vg|ma|рф|укр|бел|рус|онлайн|сайт|орг)';
+const urlPattern = new RegExp(
+  '(?:https?:\\/\\/[^\\s<>"\'`]+|(?<![\\p{L}\\p{N}_./@])(?:www\\.(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?\\.)+[\\p{L}]{2,}(?::\\d{1,5})?(?:[/?#][^\\s<>"\'`]+)?|(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?\\.)+' + linkTldPattern + '(?![\\p{L}\\p{N}_-])(?::\\d{1,5})?(?:[/?#][^\\s<>"\'`]+)?))',
+  'giu',
+);
+const tagPattern = /(?<![\p{L}\p{N}_@/])@[A-Za-z0-9_]{1,30}(?=$|[^\p{L}\p{N}_])|(?<![\p{L}\p{N}_&#/])#[\p{L}\p{N}_]*[\p{L}][\p{L}\p{N}_]*(?=$|[^\p{L}\p{N}_])/gu;
+function trimLinkEnd(value) {
+  let end = value.length;
+  while (end > 0) {
+    const ch = value[end - 1];
+    if ('.,!?;:»"\'”’}>'.includes(ch)) {
+      end -= 1;
+      continue;
+    }
+    if (ch === ')' || ch === ']') {
+      const open = ch === ')' ? '(' : '[';
+      const slice = value.slice(0, end);
+      const opens = slice.split(open).length - 1;
+      const closes = slice.split(ch).length - 1;
+      if (closes > opens) {
+        end -= 1;
+        continue;
+      }
+    }
+    break;
+  }
+  return end;
+}
+function findLinkRanges(text, state) {
+  const ranges = [];
+  if (!state || (!state.highlightLinks && !state.highlightTags)) return ranges;
+  if (state.highlightLinks) {
+    urlPattern.lastIndex = 0;
+    let match;
+    while ((match = urlPattern.exec(text)) !== null) {
+      const length = trimLinkEnd(match[0]);
+      if (length > 0) ranges.push([match.index, match.index + length]);
+    }
+  }
+  if (state.highlightTags) {
+    tagPattern.lastIndex = 0;
+    let match;
+    while ((match = tagPattern.exec(text)) !== null) {
+      const start = match.index;
+      const end = start + match[0].length;
+      if (!ranges.some(([rStart, rEnd]) => start < rEnd && end > rStart)) ranges.push([start, end]);
+    }
+  }
+  return ranges.sort((a, b) => a[0] - b[0]);
+}
+function appendSegment(segments, text, link) {
+  if (!text) return;
+  const last = segments[segments.length - 1];
+  if (last && last.link === link) last.text += text;
+  else segments.push({ text, link });
+}
+function sliceByRanges(text, start, ranges) {
+  const segments = [];
+  const end = start + text.length;
+  let cursor = start;
+  for (const [rStart, rEnd] of ranges) {
+    if (rEnd <= cursor) continue;
+    if (rStart >= end) break;
+    if (rStart > cursor) appendSegment(segments, text.slice(cursor - start, rStart - start), false);
+    const hitStart = Math.max(rStart, cursor);
+    const hitEnd = Math.min(rEnd, end);
+    appendSegment(segments, text.slice(hitStart - start, hitEnd - start), true);
+    cursor = hitEnd;
+  }
+  if (cursor < end) appendSegment(segments, text.slice(cursor - start), false);
+  return segments;
+}
+function wrap(ctx, text, width, state = null) {
+  const lines = [];
+  for (const paragraph of text.replace(/\r\n?/g, '\n').split('\n')) {
+    const ranges = findLinkRanges(paragraph, state);
+    let lineText = '';
+    let lineSegments = [];
+    const flush = () => {
+      lines.push(lineSegments);
+      lineText = '';
+      lineSegments = [];
+    };
+    const pushWord = (word, wordStart) => {
+      const next = lineText ? lineText + ' ' + word : word;
+      if (ctx.measureText(next).width <= width) {
+        if (lineText) appendSegment(lineSegments, ' ', false);
+        for (const seg of sliceByRanges(word, wordStart, ranges)) appendSegment(lineSegments, seg.text, seg.link);
+        lineText = next;
+        return;
+      }
+      if (lineText) flush();
+      if (ctx.measureText(word).width <= width) {
+        for (const seg of sliceByRanges(word, wordStart, ranges)) appendSegment(lineSegments, seg.text, seg.link);
+        lineText = word;
+        return;
+      }
+      let offset = wordStart;
+      for (const character of characters(word)) {
+        if (lineText && ctx.measureText(lineText + character).width > width) flush();
+        const isLink = ranges.some(([rStart, rEnd]) => offset >= rStart && offset < rEnd);
+        appendSegment(lineSegments, character, isLink);
+        lineText += character;
+        offset += character.length;
+      }
+    };
+    const wordPattern = /[^\t ]+/gu;
+    let match;
+    while ((match = wordPattern.exec(paragraph)) !== null) pushWord(match[0], match.index);
+    lines.push(lineSegments);
+  }
+  return lines;
+}
+function makeLayout(ctx, state, photos) {
+  const frame = state.format === 'custom' ? [state.frameWidth, state.frameHeight] : frameSizes[state.format];
+  const desiredScale = clamp((state.cardScale ?? 100) / 100, .5, 3);
+  const fillFrame = Boolean(frame && state.fillCard);
+  const margin = frame ? Math.floor(Math.max(0, Math.min(state.margin, (frame[0] - 220) / 2, (frame[1] - 94) / 2))) : state.margin;
+  const maxCardWidth = frame ? Math.max(220, frame[0] - margin * 2) : Infinity;
+  const maxCardHeight = frame ? Math.max(94, frame[1] - margin * 2) : Infinity;
+  const cardScale = frame ? Math.min(desiredScale, maxCardWidth / 220) : desiredScale;
+  const cardWidth = fillFrame ? maxCardWidth / cardScale : Math.min(state.width, maxCardWidth / cardScale);
+  const pad = Math.max(0, Math.min(state.padding, (cardWidth - 120) / 2));
+  const contentWidth = cardWidth - 2 * pad;
+  const blocks = [];
+  let total = pad;
+  const push = (kind, height, data = {}) => {
+    if (blocks.length) total += state.gap;
+    blocks.push({ kind, y: total, height, ...data });
+    total += height;
+  };
+  const name = state.showAuthor ? state.name.trim() : '';
+  const handle = state.showAuthor && state.showHandle ? state.handle.trim().replace(/^@+/, '') : '';
+  const showAvatar = state.showAuthor && state.showAvatar;
+  const nameHeight = Math.ceil(state.nameSize * 1.18);
+  const metaHeight = Math.ceil(state.metaSize * 1.25);
+  if (name || handle || showAvatar || state.showLogo) {
+    const headerHeight = Math.max(showAvatar ? state.avatarSize : 0, state.showLogo ? 25 : 0, (name ? nameHeight : 0) + (handle ? metaHeight : 0));
+    push('author', headerHeight, { name, handle, showAvatar, nameHeight, metaHeight });
+  }
+  if (state.showBody && state.body.trim()) {
+    ctx.font = font(state, state.fontSize);
+    const lines = wrap(ctx, state.body, contentWidth, state);
+    const row = Math.ceil(state.fontSize * state.leading);
+    push('text', lines.length * row, { lines, row, size: state.fontSize });
+  }
+  const photoSizes = new Map();
+  for (const photo of photos) {
+    const imageWidth = Math.min(photo.width || contentWidth, contentWidth);
+    const imageHeight = photo.height || Math.max(1, Math.round(imageWidth * photo.image.naturalHeight / photo.image.naturalWidth));
+    const left = { left: 0, center: (contentWidth - imageWidth) / 2, right: contentWidth - imageWidth }[photo.align];
+    photoSizes.set(photo, [imageWidth, imageHeight]);
+    if (state.showMedia) push('photo', imageHeight, { left, width: imageWidth, photo });
+  }
+  if (state.showQuote && (state.quoteText.trim() || state.quoteAuthor.trim())) {
+    const size = Math.max(12, Math.round(state.fontSize * .8));
+    const row = Math.ceil(size * state.leading);
+    const inset = 14;
+    ctx.font = font(state, size);
+    const lines = state.quoteText.trim() ? wrap(ctx, state.quoteText, contentWidth - 2 * inset, state) : [];
+    const bylineHeight = state.quoteAuthor.trim() ? metaHeight + (lines.length ? 4 : 0) : 0;
+    push('quote', 2 * inset + bylineHeight + lines.length * row, { lines, row, size, inset, bylineHeight });
+  }
+  if (state.showDate && state.date.trim()) push('date', metaHeight);
+  if (state.showStats) {
+    ctx.font = font(state, state.metaSize, 600);
+    const items = [];
+    const row = Math.max(metaHeight, 20);
+    let left = 0;
+    let top = 0;
+    for (const [key, icon] of reactionPaths) {
+      if (!state[key].trim()) continue;
+      const value = singleLine(ctx, state[key].trim(), contentWidth - 26);
+      const itemWidth = 24 + ctx.measureText(value).width;
+      if (left && left + itemWidth > contentWidth) {
+        left = 0;
+        top += row + 8;
+      }
+      items.push({ left, top, icon, value });
+      left += itemWidth + 22;
+    }
+    if (items.length) push('stats', top + row + 11, { items, row });
+  }
+  if (state.watermark.trim()) push('watermark', metaHeight);
+  const naturalCardHeight = Math.max(total + pad, 94);
+  const minHeight = fillFrame ? maxCardHeight / cardScale : (state.cardHeight || 0);
+  const cardHeight = Math.max(naturalCardHeight, minHeight);
+  const renderedCardWidth = fillFrame ? Math.round(maxCardWidth) : Math.round(cardWidth * cardScale);
+  const renderedCardHeight = fillFrame && naturalCardHeight <= maxCardHeight / cardScale + .5
+    ? Math.round(maxCardHeight)
+    : Math.round(Math.max(Math.round(naturalCardHeight), minHeight) * cardScale);
+  const width = frame ? frame[0] : renderedCardWidth + margin * 2;
+  const height = frame ? frame[1] : renderedCardHeight + margin * 2;
+  const cardX = Math.round((width - renderedCardWidth) / 2);
+  const cardY = frame ? Math.round(Math.max(0, (height - renderedCardHeight) / 2)) : Math.ceil(margin);
+  const contentOffsetY = state.cardAlign === 'top' ? 0 : Math.max(0, cardHeight - naturalCardHeight) / 2;
+  return {
+    width, height, margin, cardX, cardY, cardWidth, cardHeight,
+    renderedCardWidth, renderedCardHeight, cardScale, contentOffsetY,
+    contentWidth, pad, blocks, photoSizes,
+    clipped: frame ? renderedCardHeight > height + .5 : false,
+  };
+}
+function rounded(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, Math.max(0, Math.min(radius, width / 2, height / 2)));
+}
+function paintImage(ctx, image, x, y, width, height, { fit = 'cover', zoom = 1, x: posX = 50, y: posY = 50, radius = 0 } = {}) {
+  ctx.save();
+  rounded(ctx, x, y, width, height, radius);
+  ctx.clip();
+  const scales = [width / image.naturalWidth, height / image.naturalHeight];
+  const factor = fit === 'contain' ? Math.min(...scales) : Math.max(...scales);
+  const drawnWidth = (fit === 'stretch' ? width : image.naturalWidth * factor) * zoom;
+  const drawnHeight = (fit === 'stretch' ? height : image.naturalHeight * factor) * zoom;
+  ctx.drawImage(image, x + (width - drawnWidth) * posX / 100, y + (height - drawnHeight) * posY / 100, drawnWidth, drawnHeight);
+  ctx.restore();
+}
+function paintAuthor(ctx, state, layout, block, x, y, avatar) {
+  const { name, handle, showAvatar, nameHeight, metaHeight, height } = block;
+  const width = layout.contentWidth;
+  let left = x;
+  if (showAvatar) {
+    const size = state.avatarSize;
+    const top = y + (height - size) / 2;
+    if (avatar) {
+      paintImage(ctx, avatar.image, x, top, size, size, { radius: size / 2 });
+    } else {
+      const gradient = ctx.createLinearGradient(x, top, x + size, top + size);
+      gradient.addColorStop(0, '#b19aff');
+      gradient.addColorStop(1, '#7155d2');
+      rounded(ctx, x, top, size, size, size / 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      ctx.font = font(state, Math.round(size * .42), 700);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(characters(name || handle || '?')[0].toUpperCase(), x + size / 2, top + size / 2);
+      ctx.textAlign = 'left';
+    }
+    left += size + 13;
+  }
+  if (state.showLogo) {
+    ctx.save();
+    ctx.translate(x + width - 23, y + (height - 23) / 2);
+    ctx.scale(.96, .96);
+    ctx.fillStyle = state.ink;
+    ctx.fill(xLogo, 'evenodd');
+    ctx.restore();
+  }
+  const textWidth = x + width - left - (state.showLogo ? 32 : 0);
+  const top = y + (height - (name ? nameHeight : 0) - (handle ? metaHeight : 0)) / 2;
+  if (name) {
+    ctx.font = font(state, state.nameSize, 700);
+    ctx.fillStyle = state.ink;
+    const badge = state.verified && state.showBadge && textWidth >= 35;
+    const label = singleLine(ctx, name, textWidth - (badge ? 22 : 0));
+    const nameY = top + nameHeight / 2;
+    ctx.fillText(label, left, nameY);
+    if (badge && label) {
+      const badgeX = left + ctx.measureText(label).width + 12;
+      ctx.fillStyle = '#1d9bf0';
+      ctx.beginPath();
+      ctx.arc(badgeX, nameY, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(badgeX - 3, nameY);
+      ctx.lineTo(badgeX - .8, nameY + 2.1);
+      ctx.lineTo(badgeX + 3, nameY - 2.3);
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+  if (handle) {
+    ctx.font = font(state, state.metaSize);
+    ctx.fillStyle = state.muted;
+    ctx.fillText(singleLine(ctx, '@' + handle, textWidth), left, top + (name ? nameHeight : 0) + metaHeight / 2);
+  }
+}
+function paintLines(ctx, state, block, x, y) {
+  ctx.font = font(state, block.size);
+  block.lines.forEach((segments, index) => {
+    const lineY = y + (index + .5) * block.row;
+    let prefix = '';
+    for (const segment of segments) {
+      ctx.fillStyle = segment.link ? state.linkColor : state.ink;
+      const offsetX = prefix ? ctx.measureText(prefix).width : 0;
+      ctx.fillText(segment.text, x + offsetX, lineY);
+      prefix += segment.text;
+    }
+  });
+}
+function draw(ctx, state, layout, assets, scale) {
+  const { width, height, cardX, cardY, renderedCardWidth, renderedCardHeight, cardScale, contentOffsetY, contentWidth, pad, blocks } = layout;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  if (state.background === 'image' && assets.background) {
+    paintImage(ctx, assets.background.image, 0, 0, width, height);
+  } else if (state.background !== 'transparent') {
+    ctx.fillStyle = state.bgA;
+    if (state.background === 'gradient') {
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, state.bgA);
+      gradient.addColorStop(1, state.bgB);
+      ctx.fillStyle = gradient;
+    }
+    ctx.fillRect(0, 0, width, height);
+  }
+  ctx.save();
+  rounded(ctx, cardX, cardY, renderedCardWidth, renderedCardHeight, state.radius * cardScale);
+  if (!state.clearCard) {
+    ctx.fillStyle = state.surface;
+    if (state.shadow) {
+      ctx.shadowColor = state.shadow === 1 ? '#0b092747' : '#0b092780';
+      ctx.shadowBlur = (state.shadow === 1 ? 24 : 42) * scale;
+      ctx.shadowOffsetY = (state.shadow === 1 ? 8 : 15) * scale;
+    }
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+  }
+  if (state.border) {
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = state.muted + '56';
+    ctx.stroke();
+  }
+  ctx.clip();
+  ctx.translate(cardX, cardY);
+  ctx.scale(cardScale, cardScale);
+  const x = pad;
+  const maxY = Math.min(height, cardY + renderedCardHeight);
+  for (const block of blocks) {
+    const y = contentOffsetY + block.y;
+    if (cardY + y * cardScale > maxY) break;
+    switch (block.kind) {
+      case 'author':
+        paintAuthor(ctx, state, layout, block, x, y, assets.avatar);
+        break;
+      case 'text':
+        paintLines(ctx, state, block, x, y);
+        break;
+      case 'photo':
+        paintImage(ctx, block.photo.image, x + block.left, y, block.width, block.height, block.photo);
+        break;
+      case 'quote':
+        rounded(ctx, x, y, contentWidth, block.height, 12);
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = state.muted + '60';
+        ctx.stroke();
+        ctx.font = font(state, state.metaSize, 650);
+        ctx.fillStyle = state.muted;
+        ctx.fillText(singleLine(ctx, state.quoteAuthor, contentWidth - block.inset * 2), x + block.inset, y + block.inset + state.metaSize * .62);
+        paintLines(ctx, state, block, x + block.inset, y + block.inset + block.bylineHeight);
+        break;
+      case 'date':
+      case 'watermark': {
+        const watermark = block.kind === 'watermark';
+        ctx.font = font(state, state.metaSize, watermark ? 650 : 400);
+        ctx.fillStyle = state.muted;
+        const text = singleLine(ctx, state[block.kind], contentWidth);
+        ctx.fillText(text, watermark ? x + contentWidth - ctx.measureText(text).width : x, y + block.height / 2);
+        break;
+      }
+      case 'stats':
+        ctx.fillStyle = state.muted + '48';
+        ctx.fillRect(x, y, contentWidth, 1);
+        ctx.font = font(state, state.metaSize, 600);
+        ctx.fillStyle = state.muted;
+        ctx.strokeStyle = state.muted;
+        ctx.lineWidth = 1.65;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const item of block.items) {
+          const middle = y + 11 + item.top + block.row / 2;
+          ctx.save();
+          ctx.translate(x + item.left, middle - 8);
+          ctx.scale(2 / 3, 2 / 3);
+          ctx.stroke(item.icon);
+          ctx.restore();
+          ctx.fillText(item.value, x + item.left + 22, middle);
+        }
+        break;
+    }
+  }
+  ctx.restore();
+}
+
+const $ = (id) => document.getElementById(id);
+const all = (query) => Array.from(document.querySelectorAll(query));
+const preview = $('preview');
+const ctx = preview.getContext('2d');
+const themes = {
+  light: { surface: '#ffffff', ink: '#101828', muted: '#526079', linkColor: '#1d9bf0' },
+  dark: { surface: '#09090b', ink: '#fafafa', muted: '#9fa6b3', linkColor: '#1d9bf0' },
+  dim: { surface: '#192a39', ink: '#f0f4f8', muted: '#b0c1d1', linkColor: '#1d9bf0' },
+};
+const defaults = {
+  theme: 'light', ...themes.light, format: 'auto', width: 690, cardHeight: 0, cardScale: 100,
+  fillCard: false, cardAlign: 'center', margin: 32,
+  frameWidth: 1080, frameHeight: 1080, padding: 34, radius: 24, gap: 21,
+  avatarSize: 55, background: 'gradient', bgA: '#dacfff', bgB: '#8d9eef',
+  shadow: 1, border: false, clearCard: false,
+  font: 'system-ui', fontSize: 25, nameSize: 22, metaSize: 16, leading: 1.35,
+  highlightLinks: true, highlightTags: true,
+  showAuthor: true, showAvatar: true, showHandle: true, showBadge: true,
+  showBody: true, showMedia: true, showQuote: true, showDate: true,
+  showStats: true, showLogo: true, watermark: '', scale: 2,
+};
+const sample = {
+  name: 'Leniniw', handle: '@leniniw',
+  body: 'Первые матчи уже позади. Собираем главное за день и обсуждаем, что это значит для следующего раунда.',
+  date: '16:45 · 28 нояб. 2026', quoteAuthor: '', quoteText: '',
+  replies: '', reposts: '', likes: '', views: '', verified: false,
+};
+const fields = all('[data-key]');
+const mediaFields = all('[data-media]');
+const appearanceKey = 'tweet-card-studio:appearance:v1';
+const state = { ...defaults, ...sample };
+const assets = { avatar: null, background: null, photos: [] };
+const maxPhotos = 8;
+let selectedPhoto = null;
+let zoom = null;
+let layout = null;
+let framePending = false;
+let saveTimer = 0;
+let importRevision = 0;
+let avatarRevision = 0;
+let backgroundRevision = 0;
+let photoRevision = 0;
+let noticeTimer = 0;
+let noticeActive = false;
+let importController = null;
+
+function parsedValue(field, raw) {
+  if (field.type === 'checkbox') return raw === true;
+  if (field.type === 'color') return /^#[0-9a-f]{6}$/i.test(raw) ? raw : undefined;
+  if (field.type === 'number' || field.type === 'range' || typeof state[field.dataset.key] === 'number') {
+    if (raw === '' || !Number.isFinite(Number(raw))) return undefined;
+    const number = Number(raw);
+    if (field.tagName === 'SELECT') return Array.from(field.options).some((option) => Number(option.value) === number) ? number : undefined;
+    return clamp(field.step === '1' ? Math.round(number) : number, field.min === '' ? -Infinity : Number(field.min), field.max === '' ? Infinity : Number(field.max));
+  }
+  if (field.tagName === 'SELECT' && !Array.from(field.options).some((option) => option.value === raw)) return undefined;
+  if (typeof raw !== 'string') return undefined;
+  return field.maxLength > 0 ? raw.slice(0, field.maxLength) : raw;
+}
+function readPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}');
+    if (!saved) return;
+    if (Object.hasOwn(themes, saved.theme)) state.theme = saved.theme;
+    if (['auto', 'custom', ...Object.keys(frameSizes)].includes(saved.format)) state.format = saved.format;
+    for (const field of fields) {
+      const key = field.dataset.key;
+      if (!Object.hasOwn(defaults, key) || !Object.hasOwn(saved, key)) continue;
+      const value = parsedValue(field, saved[key]);
+      if (value !== undefined) state[key] = value;
+    }
+  } catch {
+    // The editor remains usable when local storage is unavailable.
+  }
+}
+function savePreferences() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const appearance = Object.fromEntries(Object.keys(defaults).map((key) => [key, state[key]]));
+      localStorage.setItem(appearanceKey, JSON.stringify(appearance));
+    } catch {
+      // Some browsers disable storage for files opened from disk.
+    }
+  }, 180);
+}
+function setField(field, value) {
+  if (field.type === 'checkbox') field.checked = value;
+  else if (String(value) !== field.value) field.value = value;
+}
+function updateDesignControls() {
+  const fixedFrame = state.format !== 'auto';
+  for (const button of all('[data-theme]')) button.setAttribute('aria-pressed', button.dataset.theme === state.theme);
+  for (const button of all('[data-format]')) button.setAttribute('aria-pressed', button.dataset.format === state.format);
+  $('custom-frame').hidden = state.format !== 'custom';
+  $('card-fit-row').hidden = !fixedFrame;
+  $('card-align-field').hidden = !(state.cardHeight > 0 || (fixedFrame && state.fillCard));
+  $('card-scale-label').value = state.cardScale + '%';
+  document.querySelector('[data-key="width"]').disabled = fixedFrame && state.fillCard;
+  document.querySelector('[data-key="cardHeight"]').disabled = fixedFrame && state.fillCard;
+  $('background-colors').hidden = !['gradient', 'solid'].includes(state.background);
+  $('second-color').hidden = state.background !== 'gradient';
+  $('background-upload').hidden = state.background !== 'image';
+  $('remove-background').disabled = !assets.background;
+  $('remove-avatar').disabled = !assets.avatar;
+}
+function syncFields() {
+  for (const field of fields) setField(field, state[field.dataset.key]);
+  updateDesignControls();
+}
+function setTab(tab) {
+  for (const button of all('[role="tab"]')) {
+    const active = button.id === 'tab-' + tab;
+    button.setAttribute('aria-selected', active);
+    button.tabIndex = active ? 0 : -1;
+    $(button.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+function status(text, error = false) {
+  clearTimeout(noticeTimer);
+  noticeActive = !!text;
+  $('status').textContent = text;
+  $('status').dataset.tone = error ? 'error' : '';
+  if (text) noticeTimer = setTimeout(() => {
+    noticeActive = false;
+    updateRenderStatus();
+  }, 4800);
+}
+function updateRenderStatus() {
+  if (noticeActive) return;
+  const clipped = layout && layout.clipped;
+  const tooBig = layout && !exportDimensions(layout);
+  $('status').textContent = tooBig ? 'Слишком большой PNG для выбранного масштаба.' : clipped ? 'Карточка обрезана. Уменьшите масштаб, увеличьте холст или выберите «Авто».' : '';
+  $('status').dataset.tone = clipped || tooBig ? 'error' : '';
+}
+function queueDraw() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(() => {
+    framePending = false;
+    updatePreview();
+  });
+}
+function exportDimensions(current) {
+  const width = current.width * state.scale;
+  const height = current.height * state.scale;
+  return width <= 16384 && height <= 16384 && width * height <= 32_000_000 ? [width, height] : null;
+}
+function updatePreview() {
+  layout = makeLayout(ctx, state, assets.photos);
+  const view = $('viewport');
+  const fit = Math.min(1, Math.max(1, view.clientWidth - 65) / layout.width, Math.max(1, view.clientHeight - 65) / layout.height);
+  const displayScale = zoom ?? fit;
+  const rasterScale = Math.min(displayScale * Math.min(window.devicePixelRatio || 1, 2), 1.8, 3500 / Math.max(layout.width, layout.height));
+  const width = Math.max(1, Math.ceil(layout.width * rasterScale));
+  const height = Math.max(1, Math.ceil(layout.height * rasterScale));
+  if (preview.width !== width) preview.width = width;
+  if (preview.height !== height) preview.height = height;
+  preview.style.width = layout.width * displayScale + 'px';
+  preview.style.height = layout.height * displayScale + 'px';
+  draw(ctx, state, layout, assets, rasterScale);
+  const result = exportDimensions(layout);
+  $('preview-size').textContent = (result ?? [layout.width * state.scale, layout.height * state.scale]).join(' × ') + ' px';
+  $('card-size').textContent = layout.renderedCardWidth + ' × ' + layout.renderedCardHeight + ' px';
+  $('zoom-label').value = Math.round(displayScale * 100) + '%';
+  $('zoom-in').disabled = displayScale >= 2;
+  $('zoom-out').disabled = displayScale <= .12;
+  $('zoom-fit').setAttribute('aria-pressed', zoom === null);
+  updateRenderStatus();
+  syncPhotoMeasurements();
+}
+function syncPhotoMeasurements() {
+  if (!selectedPhoto || !layout?.photoSizes.has(selectedPhoto)) return;
+  const [w, h] = layout.photoSizes.get(selectedPhoto);
+  const percent = Math.round(w / layout.contentWidth * 100);
+  $('photo-size').textContent = Math.round(w) + ' × ' + Math.round(h) + ' px';
+  $('photo-width-label').value = percent + '%';
+  if (document.activeElement !== $('photo-width')) $('photo-width').value = percent;
+}
+function dispose(asset) {
+  if (asset?.local) URL.revokeObjectURL(asset.url);
+}
+function clearPhotos() {
+  photoRevision += 1;
+  assets.photos.forEach(dispose);
+  assets.photos = [];
+  selectedPhoto = null;
+  syncMedia();
+}
+function syncMedia() {
+  $('media-list').replaceChildren(...assets.photos.map((photo, index) => {
+    const button = document.createElement('button');
+    const thumbnail = document.createElement('img');
+    const label = document.createElement('span');
+    button.className = 'media-item';
+    button.type = 'button';
+    button.setAttribute('aria-pressed', photo === selectedPhoto);
+    thumbnail.src = photo.url;
+    thumbnail.alt = '';
+    label.textContent = (index + 1) + '. ' + photo.label;
+    button.append(thumbnail, label);
+    button.addEventListener('click', () => {
+      selectedPhoto = photo;
+      syncMedia();
+      $('media-list').children[index]?.focus();
+    });
+    return button;
+  }));
+  $('photo-count').textContent = assets.photos.length;
+  $('photo-count').hidden = assets.photos.length === 0;
+  $('media-options').hidden = !selectedPhoto;
+  if (!selectedPhoto) return;
+  for (const field of mediaFields) setField(field, selectedPhoto[field.dataset.media]);
+  for (const output of all('[data-value]')) updateMediaOutput(output);
+  const index = assets.photos.indexOf(selectedPhoto);
+  $('move-up').disabled = index <= 0;
+  $('move-down').disabled = index >= assets.photos.length - 1;
+  syncPhotoMeasurements();
+}
+function updateMediaOutput(output) {
+  const key = output.dataset.value;
+  const value = selectedPhoto[key];
+  output.value = key === 'zoom' ? value.toFixed(2).replace('.', ',') + '×' : value + '%';
+}
+function loadImage(url, label, local = false) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    if (!local) image.crossOrigin = 'anonymous';
+    image.referrerPolicy = 'no-referrer';
+    let timer = 0;
+    function finish(error) {
+      clearTimeout(timer);
+      image.onload = null;
+      image.onerror = null;
+      if (error) {
+        image.removeAttribute('src');
+        if (local) URL.revokeObjectURL(url);
+        reject(new Error(label));
+      } else {
+        resolve({ image, url, label, local });
+      }
+    }
+    image.onload = () => finish(!image.naturalWidth || !image.naturalHeight);
+    image.onerror = () => finish(true);
+    timer = setTimeout(() => finish(true), 9000);
+    image.src = url;
+  });
+}
+function localImage(file) {
+  return loadImage(URL.createObjectURL(file), file.name || 'Из буфера', true);
+}
+function addPhoto(asset) {
+  const photo = { ...asset, width: 0, height: 0, radius: 13, fit: 'cover', align: 'center', zoom: 1, x: 50, y: 50 };
+  assets.photos.push(photo);
+  return photo;
+}
+async function addFiles(files) {
+  const room = maxPhotos - assets.photos.length;
+  if (!room) return status('В одной карточке доступно до 8 фото.', true);
+  const revision = photoRevision;
+  const result = await Promise.allSettled(Array.from(files).slice(0, room).map(localImage));
+  const added = [];
+  for (const item of result) {
+    if (item.status !== 'fulfilled') continue;
+    if (revision !== photoRevision || assets.photos.length >= maxPhotos) dispose(item.value);
+    else added.push(addPhoto(item.value));
+  }
+  if (revision !== photoRevision) return;
+  if (added.length) {
+    selectedPhoto = added[0];
+    state.showMedia = true;
+    syncFields();
+    syncMedia();
+    setTab('media');
+    queueDraw();
+  }
+  if (result.some((item) => item.status === 'rejected')) status('Часть файлов не удалось открыть. Попробуйте PNG или JPG.', true);
+  else if (added.length < files.length) status('В одной карточке доступно до 8 фото.', true);
+}
+function movePhoto(delta) {
+  const current = assets.photos.indexOf(selectedPhoto);
+  if (current < 0) return;
+  const destination = current + delta;
+  if (destination < 0 || destination >= assets.photos.length) return;
+  assets.photos.splice(current, 1);
+  assets.photos.splice(destination, 0, selectedPhoto);
+  syncMedia();
+  queueDraw();
+}
+async function setAsset(key, file, revision) {
+  try {
+    const value = await localImage(file);
+    if (revision !== (key === 'avatar' ? avatarRevision : backgroundRevision)) return dispose(value);
+    dispose(assets[key]);
+    assets[key] = value;
+    if (key === 'avatar') {
+      state.showAuthor = true;
+      state.showAvatar = true;
+    } else {
+      state.background = 'image';
+      savePreferences();
+    }
+    syncFields();
+    queueDraw();
+  } catch {
+    if (revision === (key === 'avatar' ? avatarRevision : backgroundRevision)) status('Не удалось открыть изображение.', true);
+  }
+}
+
+function parseTweetURL(input) {
+  const value = input.trim();
+  const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+  if (!['https:', 'http:'].includes(url.protocol) || !/^(?:(?:www|mobile)\.)?(?:x|twitter)\.com$/.test(url.hostname) || url.username || url.password || url.port) throw new Error('Скопируйте ссылку на пост с x.com или twitter.com.');
+  const match = url.pathname.match(/^\/(?:([\w]{1,50})|i\/web)\/status\/(\d{1,24})(?:\/|$)/);
+  if (!match) throw new Error('В ссылке на пост должен быть номер после /status/.');
+  return { handle: match[1] || 'i', id: match[2] };
+}
+function safeImageURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname === 'pbs.twimg.com' && !url.username && !url.password && !url.port ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+function quoteFields(tweet) {
+  return {
+    quoteAuthor: [tweet?.author?.name, tweet?.author?.screen_name && '@' + tweet.author.screen_name].filter(Boolean).join(' · ').slice(0, 160),
+    quoteText: String(tweet?.text ?? '').slice(0, 6000),
+  };
+}
+function asSyndicatedTweet(tweet) {
+  if (!tweet.user || typeof tweet.text !== 'string') return null;
+  return {
+    ...tweet,
+    author: {
+      name: tweet.user.name, screen_name: tweet.user.screen_name,
+      avatar_url: tweet.user.profile_image_url_https, verified: tweet.user.verified,
+      is_blue_verified: tweet.user.is_blue_verified,
+    },
+    photos: tweet.photos,
+    quote: tweet.quoted_tweet ? asSyndicatedTweet(tweet.quoted_tweet) : null,
+    likes: tweet.favorite_count,
+  };
+}
+async function publicPost(handle, id, signal) {
+  const fetchJSON = async (url, time) => {
+    const attempt = new AbortController();
+    const abort = () => attempt.abort();
+    signal.addEventListener('abort', abort, { once: true });
+    if (signal.aborted) abort();
+    const timer = setTimeout(abort, time);
+    try {
+      const response = await fetch(url, { signal: attempt.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } finally {
+      signal.removeEventListener('abort', abort);
+      clearTimeout(timer);
+    }
+  };
+  try {
+    const result = await fetchJSON('https://api.fxtwitter.com/' + encodeURIComponent(handle) + '/status/' + id, 5000);
+    if (result.tweet?.author) return result.tweet;
+  } catch {
+    if (signal.aborted) throw new Error('Импорт отменён.');
+  }
+  const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(?:0+|\.)/g, '');
+  const result = await fetchJSON('https://cdn.syndication.twimg.com/tweet-result?id=' + id + '&lang=ru&token=' + token, 4400);
+  const tweet = asSyndicatedTweet(result);
+  if (!tweet) throw new Error('Пост недоступен.');
+  return tweet;
+}
+const timeFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kyiv', hour: '2-digit', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'short', year: 'numeric' });
+function formatDate(tweet) {
+  const date = new Date(tweet.created_timestamp ? Number(tweet.created_timestamp) * 1000 : tweet.created_at);
+  return Number.isNaN(date.getTime()) ? '' : timeFormat.format(date) + ' · ' + dateFormat.format(date).replace(/\sг\.?$/, '');
+}
+function importNote(text, error = false) {
+  $('import-note').textContent = text;
+  $('import-note').dataset.tone = error ? 'error' : '';
+}
+function cancelImport() {
+  importRevision += 1;
+  importController?.abort();
+  $('import').disabled = false;
+  $('import').textContent = 'Импорт';
+}
+async function importTweet(event) {
+  event.preventDefault();
+  let link;
+  try {
+    link = parseTweetURL($('tweet-url').value);
+  } catch {
+    return importNote('Вставьте ссылку на пост с x.com или twitter.com.', true);
+  }
+  cancelImport();
+  const revision = importRevision;
+  importController = new AbortController();
+  const signal = importController.signal;
+  $('import').disabled = true;
+  $('import').textContent = 'Загрузка…';
+  importNote('Загружаем публичный пост…');
+  try {
+    const tweet = await publicPost(link.handle, link.id, signal);
+    if (revision !== importRevision) return;
+    const author = tweet.author;
+    Object.assign(state, {
+      name: String(author.name ?? '').slice(0, 100),
+      handle: author.screen_name ? ('@' + author.screen_name).slice(0, 100) : '',
+      body: String(tweet.text ?? '').slice(0, 16000),
+      date: formatDate(tweet),
+      replies: String(tweet.replies ?? ''), reposts: String(tweet.retweets ?? ''),
+      likes: String(tweet.likes ?? ''), views: String(tweet.views ?? ''),
+      verified: Boolean(author.verified || author.is_blue_verified || author.verification?.verified),
+      ...quoteFields(tweet.quote),
+    });
+    const avatarAtImport = ++avatarRevision;
+    dispose(assets.avatar);
+    assets.avatar = null;
+    clearPhotos();
+    const imagesAtImport = photoRevision;
+    syncFields();
+    queueDraw();
+    const avatarURL = safeImageURL(author.avatar_url);
+    const sourceMedia = tweet.media?.all ?? [...(tweet.media?.photos ?? tweet.photos ?? []), ...(tweet.media?.videos ?? [])];
+    const photoURLs = Array.from(new Set(sourceMedia.map((item) => safeImageURL(item.thumbnail_url || item.url))).values()).filter(Boolean).slice(0, maxPhotos);
+    importNote(avatarURL || photoURLs.length ? 'Пост загружен. Подгружаем изображения…' : 'Пост загружен.');
+    const photoLoading = photoURLs.map((url, i) => loadImage(url, 'Фото из X ' + (i + 1)));
+    const avatarLoading = avatarURL ? [loadImage(avatarURL, 'Аватар')] : [];
+    const images = await Promise.allSettled([...photoLoading, ...avatarLoading]);
+    if (revision !== importRevision) return;
+    for (const [i, result] of images.entries()) {
+      if (result.status !== 'fulfilled') continue;
+      if (i === photoURLs.length) {
+        if (avatarRevision === avatarAtImport) assets.avatar = result.value;
+      } else if (imagesAtImport === photoRevision && assets.photos.length < maxPhotos) {
+        const added = addPhoto(result.value);
+        selectedPhoto ??= added;
+      }
+    }
+    const skipped = images.filter((result) => result.status === 'rejected').length;
+    importNote(skipped ? 'Текст загружен. Недоступные изображения можно добавить вручную.' : 'Пост загружен. Все поля доступны для правки.', !!skipped);
+    updateDesignControls();
+    syncMedia();
+    queueDraw();
+  } catch {
+    if (revision === importRevision) importNote('Пост недоступен или сервис импорта не ответил. Вставьте текст и изображения вручную.', true);
+  } finally {
+    if (revision === importRevision) {
+      $('import').disabled = false;
+      $('import').textContent = 'Импорт';
+    }
+  }
+}
+function createPNG() {
+  const current = makeLayout(ctx, state, assets.photos);
+  const size = exportDimensions(current);
+  if (!size) return Promise.reject(new Error('Уменьшите масштаб экспорта или размер холста.'));
+  const output = document.createElement('canvas');
+  [output.width, output.height] = size;
+  draw(output.getContext('2d'), state, current, assets, state.scale);
+  return new Promise((resolve, reject) => output.toBlob((blob) => {
+    if (blob) resolve(blob);
+    else reject(new Error('Браузеру не удалось создать PNG.'));
+  }, 'image/png'));
+}
+async function exportPNG(copy) {
+  const button = $(copy ? 'copy' : 'download');
+  button.disabled = true;
+  try {
+    if (copy) {
+      if (!navigator.clipboard?.write || typeof ClipboardItem !== 'function') throw new Error('Буфер недоступен в этом браузере. Используйте «Скачать PNG».');
+      const blob = createPNG();
+      const item = new ClipboardItem({ 'image/png': blob });
+      await Promise.all([navigator.clipboard.write([item]), blob]);
+      status('PNG скопирован.');
+    } else {
+      const blob = await createPNG();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const handle = state.handle.replace(/[^a-z0-9_]/gi, '').slice(0, 30);
+      link.download = (handle ? handle + '-post' : 'tweet-card') + '.png';
+      link.href = url;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      status('PNG готов.');
+    }
+  } catch (error) {
+    status(copy && error.name === 'NotAllowedError' ? 'Браузер заблокировал буфер. Доступно скачивание PNG.' : error.message || 'Экспорт не удался.', true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+for (const field of fields) {
+  const key = field.dataset.key;
+  field.addEventListener('input', () => {
+    const value = parsedValue(field, field.type === 'checkbox' ? field.checked : field.value);
+    if (value === undefined) return;
+    state[key] = value;
+    updateDesignControls();
+    if (Object.hasOwn(defaults, key)) savePreferences();
+    queueDraw();
+  });
+  if (field.type === 'number') field.addEventListener('change', () => setField(field, state[key]));
+}
+for (const field of mediaFields) {
+  const key = field.dataset.media;
+  field.addEventListener('input', () => {
+    const value = parsedValue(field, field.value);
+    if (!selectedPhoto || value === undefined) return;
+    selectedPhoto[key] = value;
+    const output = document.querySelector('[data-value="' + key + '"]');
+    if (output) updateMediaOutput(output);
+    queueDraw();
+  });
+  if (field.type === 'number') field.addEventListener('change', () => {
+    if (selectedPhoto) setField(field, selectedPhoto[key]);
+  });
+}
+const tabs = all('[role="tab"]');
+for (const button of tabs) {
+  button.addEventListener('click', () => setTab(button.id.slice(4)));
+  button.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = tabs[(tabs.indexOf(button) + step + tabs.length) % tabs.length];
+    setTab(next.id.slice(4));
+    next.focus();
+  });
+}
+for (const button of all('[data-theme], [data-format]')) {
+  button.addEventListener('click', () => {
+    if (button.dataset.theme) Object.assign(state, { theme: button.dataset.theme, ...themes[button.dataset.theme] });
+    else state.format = button.dataset.format;
+    syncFields();
+    savePreferences();
+    queueDraw();
+  });
+}
+function fitCardToFrame() {
+  if (state.format === 'auto') return;
+  let low = 50;
+  let high = 300;
+  let best = 50;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const candidate = makeLayout(ctx, { ...state, fillCard: false, cardScale: mid }, assets.photos);
+    if (!candidate.clipped && candidate.renderedCardHeight <= candidate.height - candidate.margin * 2 + .5) {
+      best = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  state.fillCard = false;
+  state.cardScale = best;
+  syncFields();
+  savePreferences();
+  queueDraw();
+}
+$('fit-card').addEventListener('click', fitCardToFrame);
+$('import-form').addEventListener('submit', importTweet);
+$('download').addEventListener('click', () => exportPNG(false));
+$('copy').addEventListener('click', () => exportPNG(true));
+$('clear').addEventListener('click', () => {
+  cancelImport();
+  for (const key of Object.keys(sample)) state[key] = typeof sample[key] === 'boolean' ? false : '';
+  avatarRevision += 1;
+  dispose(assets.avatar);
+  assets.avatar = null;
+  $('tweet-url').value = '';
+  importNote('Публичные посты X и Twitter. Поля можно заполнить вручную.');
+  clearPhotos();
+  syncFields();
+  queueDraw();
+  document.querySelector('[data-key="name"]').focus();
+});
+$('reset').addEventListener('click', () => {
+  Object.assign(state, defaults);
+  syncFields();
+  savePreferences();
+  zoom = null;
+  queueDraw();
+  status('Оформление сброшено.');
+});
+$('zoom-fit').addEventListener('click', () => { zoom = null; queueDraw(); });
+for (const [id, factor] of [['zoom-in', 1.25], ['zoom-out', .8]]) {
+  $(id).addEventListener('click', () => {
+    zoom = clamp((zoom ?? (parseInt($('zoom-label').value, 10) / 100)) * factor, .12, 2);
+    queueDraw();
+  });
+}
+$('photo-width').addEventListener('input', (event) => {
+  if (!selectedPhoto || !layout) return;
+  const percent = Number(event.target.value);
+  selectedPhoto.width = percent === 100 ? 0 : Math.round(layout.contentWidth * percent / 100);
+  setField(document.querySelector('[data-media="width"]'), selectedPhoto.width);
+  queueDraw();
+});
+$('move-up').addEventListener('click', () => movePhoto(-1));
+$('move-down').addEventListener('click', () => movePhoto(1));
+$('remove-photo').addEventListener('click', () => {
+  const index = assets.photos.indexOf(selectedPhoto);
+  if (index < 0) return;
+  dispose(assets.photos.splice(index, 1)[0]);
+  selectedPhoto = assets.photos[Math.min(index, assets.photos.length - 1)] ?? null;
+  syncMedia();
+  queueDraw();
+});
+$('photo-file').addEventListener('change', (event) => {
+  const files = Array.from(event.target.files);
+  event.target.value = '';
+  if (files.length) void addFiles(files);
+});
+for (const asset of ['avatar', 'background']) {
+  $(asset + '-file').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const revision = asset === 'avatar' ? ++avatarRevision : ++backgroundRevision;
+    void setAsset(asset, file, revision);
+  });
+  $('remove-' + asset).addEventListener('click', () => {
+    if (asset === 'avatar') avatarRevision += 1;
+    else {
+      backgroundRevision += 1;
+      state.background = 'gradient';
+      savePreferences();
+    }
+    dispose(assets[asset]);
+    assets[asset] = null;
+    syncFields();
+    queueDraw();
+  });
+}
+window.addEventListener('paste', (event) => {
+  const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
+  if (!files.length) return;
+  event.preventDefault();
+  void addFiles(files);
+});
+for (const zone of [$('viewport'), $('dropzone')]) {
+  const active = (value) => {
+    zone.classList.toggle('dragging', value);
+    if (zone.id === 'viewport') $('artboard').dataset.drop = String(value);
+  };
+  zone.addEventListener('dragover', (event) => {
+    if (!Array.from(event.dataTransfer?.types ?? []).includes('Files')) return;
+    event.preventDefault();
+    active(true);
+  });
+  zone.addEventListener('dragleave', (event) => {
+    if (!event.relatedTarget || !zone.contains(event.relatedTarget)) active(false);
+  });
+  zone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    active(false);
+    const files = Array.from(event.dataTransfer.files).filter((file) => !file.type || file.type.startsWith('image/'));
+    if (files.length) void addFiles(files);
+  });
+}
+readPreferences();
+syncFields();
+new ResizeObserver(queueDraw).observe($('viewport'));
+queueDraw();
+</script>
+</body>
+</html>
